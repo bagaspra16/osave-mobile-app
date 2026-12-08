@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="value_red">#BE1920</color>
+    <color name="deep_red">#691218</color>
+    <color name="soft_pink">#FAEBEB</color>
+    <color name="warm_white">#FAF7F1</color>
+    <color name="charcoal">#262626</color>
+    <color name="muted_gray">#6E6A65</color>
+    <color name="border_cream">#EAE4DA</color>
+    <color name="white">#FFFFFF</color>
+    <color name="out_of_stock_bg">#ECECEC</color>
+    <color name="out_of_stock_text">#6E6A65</color>
+    <color name="success_green">#1E7E34</color>
+</resources>

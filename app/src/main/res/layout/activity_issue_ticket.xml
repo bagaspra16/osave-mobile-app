@@ -71,9 +71,10 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmitWhatsApp"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:backgroundTint="@color/value_red"
+                android:minHeight="52dp"
                 android:text="Submit &amp; Send via WhatsApp / Share"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
@@ -83,9 +84,10 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmitEmail"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:backgroundTint="@color/soft_pink"
+                android:minHeight="48dp"
                 android:text="Send via Email"
                 android:textAllCaps="false"
                 android:textColor="@color/value_red"

@@ -21,31 +21,41 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
-            android:layout_height="150dp"
+            android:layout_height="200dp"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_button_secondary"
-            android:gravity="center"
-            android:orientation="vertical">
+            app:cardBackgroundColor="@color/warm_white"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="1dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="O!Save"
-                android:textColor="@color/value_red"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
-            <TextView
-                android:id="@+id/tvUnitHero"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="5 kg"
-                android:textColor="@color/deep_red"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/ivProductHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Product image"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_product_default" />
+
+                <TextView
+                    android:id="@+id/tvUnitHero"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/bg_button_secondary"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="5 kg"
+                    android:textColor="@color/deep_red"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+        </androidx.cardview.widget.CardView>
 
         <TextView
             android:id="@+id/tvName"
@@ -89,6 +99,19 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/tvVariantChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_button_secondary"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="Size / Variant: 5 kg"
+            android:textColor="@color/charcoal"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
         <!-- Out-of-Stock Alternative Card -->
         <LinearLayout
             android:id="@+id/cardAlternative"
@@ -121,22 +144,39 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddAlt"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:backgroundTint="@color/value_red"
+                android:minHeight="48dp"
                 android:text="Add alternative to Card"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textStyle="bold"
                 app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewAlt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/white"
+                android:minHeight="44dp"
+                android:text="View alternative details"
+                android:textAllCaps="false"
+                android:textColor="@color/value_red"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/value_red"
+                app:strokeWidth="1dp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddToCard"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/value_red"
+            android:minHeight="52dp"
             android:text="Add to Shopping Card"
             android:textAllCaps="false"
             android:textColor="@color/white"

@@ -3,12 +3,14 @@ package com.osave.storeops.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.osave.storeops.R;
 import com.osave.storeops.model.CartItem;
 import com.osave.storeops.util.CurrencyFormatter;
+import com.osave.storeops.util.ProductImageHelper;
 import java.util.List;
 
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
@@ -39,6 +41,8 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
         CartItem item = items.get(position);
+        h.ivCartImage.setImageResource(ProductImageHelper.getProductImageRes(
+                h.itemView.getContext(), item.productId, item.productName));
         h.tvCartName.setText(item.productName);
         h.tvCartMeta.setText(item.unitSize + " · " + item.aisle);
         h.tvCartPrice.setText(CurrencyFormatter.formatRp(item.getSubtotal()));
@@ -69,10 +73,12 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
+        ImageView ivCartImage;
         TextView tvCartName, tvCartMeta, tvCartPrice, tvQty, btnMinus, btnPlus;
 
         VH(View v) {
             super(v);
+            ivCartImage = v.findViewById(R.id.ivCartImage);
             tvCartName = v.findViewById(R.id.tvCartName);
             tvCartMeta = v.findViewById(R.id.tvCartMeta);
             tvCartPrice = v.findViewById(R.id.tvCartPrice);

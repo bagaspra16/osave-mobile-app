@@ -10,21 +10,28 @@ public class WelcomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_welcome);
 
         SessionManager session = new SessionManager(this);
+        if (session.isLoggedIn()) {
+            navigateToDashboard(session);
+            return;
+        }
+
+        setContentView(R.layout.activity_welcome);
+
         Button btnGetStarted = findViewById(R.id.btnGetStarted);
         btnGetStarted.setOnClickListener(v -> {
-            if (session.isLoggedIn()) {
-                if ("staff".equals(session.getRole())) {
-                    startActivity(new Intent(this, StaffDashboardActivity.class));
-                } else {
-                    startActivity(new Intent(this, CustomerMainActivity.class));
-                }
-            } else {
-                startActivity(new Intent(this, LoginActivity.class));
-            }
+            startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
+    }
+
+    private void navigateToDashboard(SessionManager session) {
+        if ("staff".equals(session.getRole())) {
+            startActivity(new Intent(this, StaffDashboardActivity.class));
+        } else {
+            startActivity(new Intent(this, CustomerMainActivity.class));
+        }
+        finish();
     }
 }

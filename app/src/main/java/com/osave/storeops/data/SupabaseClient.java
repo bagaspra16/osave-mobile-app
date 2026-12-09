@@ -12,6 +12,7 @@ import com.osave.storeops.model.Order;
 import com.osave.storeops.model.Product;
 import com.osave.storeops.model.ReorderRequest;
 import com.osave.storeops.model.UserProfile;
+import com.osave.storeops.util.DateUtil;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URLEncoder;
@@ -70,24 +71,51 @@ public class SupabaseClient {
         demoUsers.add(new UserProfile("staff_001", "Budi Santoso (Staff)", "staf@osave.id", "staff", "O!Save Melati - Bandung", "Store Staff"));
         demoUsers.add(new UserProfile("cust_001", "Siti Rahma", "siti@gmail.com", "customer", "O!Save Melati - Bandung", "Regular Member"));
 
-        demoProducts.add(new Product("prod_01", "White rice", "5 kg", "Staples", "Aisle 01", 72000, 24, null));
-        demoProducts.add(new Product("prod_02", "Cooking oil", "1 L", "Staples", "Aisle 01", 18000, 30, null));
-        demoProducts.add(new Product("prod_03", "Instant noodles", "85 g", "Staples", "Aisle 01", 3000, 120, null));
-        demoProducts.add(new Product("prod_04", "Medium eggs", "6-pack", "Staples", "Aisle 01", 16000, 0, "prod_05"));
-        demoProducts.add(new Product("prod_05", "Large eggs", "10-pack", "Staples", "Aisle 01", 28000, 15, null));
-        demoProducts.add(new Product("prod_06", "Granulated sugar", "1 kg", "Staples", "Aisle 01", 17500, 18, null));
-        demoProducts.add(new Product("prod_07", "Mineral water", "1.5 L", "Snacks & Drinks", "Aisle 02", 5000, 45, null));
-        demoProducts.add(new Product("prod_08", "Sweetened tea", "350 ml", "Snacks & Drinks", "Aisle 02", 4000, 36, null));
-        demoProducts.add(new Product("prod_09", "Potato chips", "68 g", "Snacks & Drinks", "Aisle 02", 9500, 22, null));
-        demoProducts.add(new Product("prod_10", "Marie biscuits", "200 g", "Snacks & Drinks", "Aisle 02", 11000, 3, null));
-        demoProducts.add(new Product("prod_11", "Dishwashing liquid", "650 ml", "Household", "Aisle 03", 14000, 19, null));
-        demoProducts.add(new Product("prod_12", "Laundry detergent", "800 g", "Household", "Aisle 03", 19500, 4, null));
-        demoProducts.add(new Product("prod_13", "Floor cleaner", "780 ml", "Household", "Aisle 03", 15000, 14, null));
-        demoProducts.add(new Product("prod_14", "Bath soap", "4-pack", "Personal Care", "Aisle 04", 16500, 25, null));
-        demoProducts.add(new Product("prod_15", "Toothpaste", "190 g", "Personal Care", "Aisle 04", 13000, 2, null));
+        demoProducts.add(new Product("prod_01", "White rice", "5 kg", "Staples", "Aisle 01", 72000, 24, null).withBarcode("8999000000016"));
+        demoProducts.add(new Product("prod_02", "Cooking oil", "1 L", "Staples", "Aisle 01", 18000, 30, null).withBarcode("8999000000023"));
+        demoProducts.add(new Product("prod_03", "Instant noodles", "85 g", "Staples", "Aisle 01", 3000, 120, null).withBarcode("8999000000030"));
+        demoProducts.add(new Product("prod_04", "Medium eggs", "6-pack", "Staples", "Aisle 01", 16000, 0, "prod_05").withBarcode("8999000000047"));
+        demoProducts.add(new Product("prod_05", "Large eggs", "10-pack", "Staples", "Aisle 01", 28000, 15, null).withBarcode("8999000000054"));
+        demoProducts.add(new Product("prod_06", "Granulated sugar", "1 kg", "Staples", "Aisle 01", 17500, 18, null).withBarcode("8999000000061"));
+        demoProducts.add(new Product("prod_07", "Mineral water", "1.5 L", "Snacks & Drinks", "Aisle 02", 5000, 45, null).withBarcode("8999000000078"));
+        demoProducts.add(new Product("prod_08", "Sweetened tea", "350 ml", "Snacks & Drinks", "Aisle 02", 4000, 36, null).withBarcode("8999000000085"));
+        demoProducts.add(new Product("prod_09", "Potato chips", "68 g", "Snacks & Drinks", "Aisle 02", 9500, 22, null).withBarcode("8999000000092"));
+        demoProducts.add(new Product("prod_10", "Marie biscuits", "200 g", "Snacks & Drinks", "Aisle 02", 11000, 3, null).withBarcode("8999000000108"));
+        demoProducts.add(new Product("prod_11", "Dishwashing liquid", "650 ml", "Household", "Aisle 03", 14000, 19, null).withBarcode("8999000000115"));
+        demoProducts.add(new Product("prod_12", "Laundry detergent", "800 g", "Household", "Aisle 03", 19500, 4, null).withBarcode("8999000000122"));
+        demoProducts.add(new Product("prod_13", "Floor cleaner", "780 ml", "Household", "Aisle 03", 15000, 14, null).withBarcode("8999000000139"));
+        demoProducts.add(new Product("prod_14", "Bath soap", "4-pack", "Personal Care", "Aisle 04", 16500, 25, null).withBarcode("8999000000146"));
+        demoProducts.add(new Product("prod_15", "Toothpaste", "190 g", "Personal Care", "Aisle 04", 13000, 2, null).withBarcode("8999000000153"));
 
         demoReports.add(new DailyReport("rep_01", "Budi Santoso (Staff)", "2026-12-07", "Morning (07:00 - 15:00)", 14500000, "Midnight DC delivery arrived on time. Fresh eggs checked.", true));
+        // Past orders for the demo customer (Siti) so the History screen has something to show
+        demoOrders.add(demoHistoryOrder("OSV-100201", "2026-12-05T03:20:00Z", 4,
+                new CartItem("prod_01", "White rice", "5 kg", "Aisle 01", 1, 72000),
+                new CartItem("prod_02", "Cooking oil", "1 L", "Aisle 01", 2, 18000),
+                new CartItem("prod_03", "Instant noodles", "85 g", "Aisle 01", 5, 3000)));
+        demoOrders.add(demoHistoryOrder("OSV-100202", "2026-11-28T09:45:00Z", 5,
+                new CartItem("prod_07", "Mineral water", "1.5 L", "Aisle 02", 6, 5000),
+                new CartItem("prod_05", "Large eggs", "10-pack", "Aisle 01", 1, 28000),
+                new CartItem("prod_06", "Granulated sugar", "1 kg", "Aisle 01", 1, 17500),
+                new CartItem("prod_04", "Medium eggs", "6-pack", "Aisle 01", 1, 16000)));
+
         demoReorders.add(new ReorderRequest("reo_01", "prod_15", "Toothpaste", 20, "Pending"));
+    }
+
+    private Order demoHistoryOrder(String orderId, String createdAt, int rating, CartItem... items) {
+        Order o = new Order();
+        o.orderId = orderId;
+        o.customerId = "cust_001";
+        o.customerName = "Siti Rahma";
+        o.fulfillmentType = "Store Pickup / Cashier";
+        o.items = new ArrayList<>(java.util.Arrays.asList(items));
+        long total = 0;
+        for (CartItem i : items) total += i.getSubtotal();
+        o.totalAmount = total;
+        o.status = "COMPLETED";
+        o.visitRating = rating;
+        o.createdAt = createdAt;
+        return o;
     }
 
     private <T> void postSuccess(Callback<T> cb, T data) {
@@ -207,6 +235,23 @@ public class SupabaseClient {
         });
     }
 
+    /** Finds a product by its barcode. Returns null in onSuccess if no match. */
+    public void getProductByBarcode(String barcode, Callback<Product> cb) {
+        final String code = barcode == null ? "" : barcode.trim();
+        getProducts(null, new Callback<List<Product>>() {
+            @Override public void onSuccess(List<Product> products) {
+                for (Product p : products) {
+                    if (p.barcode != null && p.barcode.equals(code)) {
+                        cb.onSuccess(p);
+                        return;
+                    }
+                }
+                cb.onSuccess(null);
+            }
+            @Override public void onError(String message) { cb.onError(message); }
+        });
+    }
+
     public void upsertProduct(Product product, Callback<Product> cb) {
         if (product.id == null || product.id.isEmpty()) {
             product.id = "prod_" + System.currentTimeMillis();
@@ -258,6 +303,7 @@ public class SupabaseClient {
     // --- ORDERS ---
     public void createOrder(Order order, Callback<Order> cb) {
         if (isDemoMode()) {
+            if (order.createdAt == null) order.createdAt = DateUtil.nowIso();
             demoOrders.add(0, order);
             postSuccess(cb, order);
             return;
@@ -292,6 +338,49 @@ public class SupabaseClient {
             @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
             @Override public void onResponse(Call call, Response response) {
                 postSuccess(cb, response.isSuccessful());
+            }
+        });
+    }
+
+    /** Order history for one customer, newest first. */
+    public void getOrdersByCustomer(String customerId, Callback<List<Order>> cb) {
+        if (isDemoMode()) {
+            List<Order> mine = new ArrayList<>();
+            for (Order o : demoOrders) {
+                if (customerId != null && customerId.equals(o.customerId)) mine.add(o);
+            }
+            // demo list holds new orders at the front and seeded history after; sort by date, newest first
+            Collections.sort(mine, (x, y) -> {
+                String a = x.createdAt == null ? "" : x.createdAt;
+                String b = y.createdAt == null ? "" : y.createdAt;
+                return b.compareTo(a);
+            });
+            postSuccess(cb, mine);
+            return;
+        }
+        String encoded;
+        try {
+            encoded = URLEncoder.encode(customerId == null ? "" : customerId, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException e) {
+            postError(cb, e.getMessage());
+            return;
+        }
+        Request req = baseRequest("/rest/v1/orders?customer_id=eq." + encoded + "&select=*&order=created_at.desc").get().build();
+        http.newCall(req).enqueue(new okhttp3.Callback() {
+            @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
+            @Override public void onResponse(Call call, Response response) throws IOException {
+                if (!response.isSuccessful()) {
+                    postError(cb, "Could not load order history: " + response.code());
+                    return;
+                }
+                String body = response.body() != null ? response.body().string() : "[]";
+                try {
+                    Type listType = new TypeToken<List<Order>>() {}.getType();
+                    List<Order> list = gson.fromJson(body, listType);
+                    postSuccess(cb, list != null ? list : Collections.<Order>emptyList());
+                } catch (Exception e) {
+                    postError(cb, "Could not read order history");
+                }
             }
         });
     }

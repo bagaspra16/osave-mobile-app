@@ -5,7 +5,10 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AppCompatActivity;
+import com.journeyapps.barcodescanner.ScanContract;
+import com.journeyapps.barcodescanner.ScanOptions;
 import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.Product;
 
@@ -25,6 +28,18 @@ public class AddEditProductActivity extends AppCompatActivity {
         EditText etAisle = findViewById(R.id.etAisle);
         EditText etPrice = findViewById(R.id.etPrice);
         EditText etStock = findViewById(R.id.etStock);
+        EditText etBarcode = findViewById(R.id.etBarcode);
+
+        ActivityResultLauncher<ScanOptions> scanLauncher = registerForActivityResult(new ScanContract(), result -> {
+            if (result.getContents() != null) etBarcode.setText(result.getContents());
+        });
+        findViewById(R.id.btnScanBarcode).setOnClickListener(v -> {
+            ScanOptions options = new ScanOptions();
+            options.setPrompt("Scan barcode produk");
+            options.setBeepEnabled(true);
+            options.setOrientationLocked(false);
+            scanLauncher.launch(options);
+        });
 
         String[] cats = {"Staples", "Snacks & Drinks", "Household", "Personal Care"};
         spinnerCat.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, cats));
@@ -36,6 +51,7 @@ public class AddEditProductActivity extends AppCompatActivity {
             etAisle.setText(editingProduct.aisle);
             etPrice.setText(String.valueOf(editingProduct.price));
             etStock.setText(String.valueOf(editingProduct.stock));
+            if (editingProduct.barcode != null) etBarcode.setText(editingProduct.barcode);
             for (int i = 0; i < cats.length; i++) {
                 if (cats[i].equals(editingProduct.category)) spinnerCat.setSelection(i);
             }
@@ -66,6 +82,8 @@ public class AddEditProductActivity extends AppCompatActivity {
             p.aisle = aisle;
             p.price = price;
             p.stock = stock;
+            String barcode = etBarcode.getText().toString().trim();
+            p.barcode = barcode.isEmpty() ? null : barcode;
 
             SupabaseClient.getInstance().upsertProduct(p, new SupabaseClient.Callback<Product>() {
                 @Override

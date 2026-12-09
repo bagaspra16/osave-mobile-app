@@ -91,6 +91,13 @@ This app implements the required Final Project criteria and topics from the 11-w
    * When opened by Staff, also shows Distribution Center delivery schedules (*Midnight*, *Same Day*, *Next Day*) and fresh-item FIFO SOP guidelines.
 2. **End-to-End QA & Verification:** Covers full flow testing across Customer and Staff roles, empty-input validation checks, and verifying Firestore data persistence before release.
 
+### Module E: Favorites & Order History (Customer)
+1. **Favorites:** A ♡ heart on every product card (Home, Product List, Saved) and on `ProductDetailActivity` toggles a product in the customer's favorites. Favorite product IDs are stored per user in `SharedPreferences` (`FavoritesManager`, file `osave_favorites`), so they survive logout and are not shared between accounts on one phone.
+2. **Saved screen (`SavedActivity`):** Opened from the **♥ Saved** button in the customer header. A two-tab switch:
+   * **Favorites:** Product cards with live price and stock, one-tap **Add**, and **"Add all in-stock favorites to Card"**.
+   * **History:** The customer's past orders (newest first) loaded with `getOrdersByCustomer(customerId)`. Each shows order ID, date, status, items and total. **"Rebuy all"** adds every item to the Shopping Card; tapping the order (or **"Choose items"**) opens an `AlertDialog` with checkboxes to rebuy only some items.
+3. **Rebuy rules:** Rebuying uses the *current* price and stock, not what was paid before. Out-of-stock or deleted products are skipped and listed in a dialog; quantities are capped at available stock. After a rebuy, **"View Card"** returns to `CustomerMainActivity` on the Card tab.
+
 ---
 
 ## 5. Firestore Database Structure

@@ -89,6 +89,19 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/tvVariantChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_button_secondary"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="Size / Variant: 5 kg"
+            android:textColor="@color/charcoal"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
         <!-- Out-of-Stock Alternative Card -->
         <LinearLayout
             android:id="@+id/cardAlternative"
@@ -121,22 +134,39 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddAlt"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:backgroundTint="@color/value_red"
+                android:minHeight="48dp"
                 android:text="Add alternative to Card"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textStyle="bold"
                 app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewAlt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/white"
+                android:minHeight="44dp"
+                android:text="View alternative details"
+                android:textAllCaps="false"
+                android:textColor="@color/value_red"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/value_red"
+                app:strokeWidth="1dp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddToCard"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/value_red"
+            android:minHeight="52dp"
             android:text="Add to Shopping Card"
             android:textAllCaps="false"
             android:textColor="@color/white"

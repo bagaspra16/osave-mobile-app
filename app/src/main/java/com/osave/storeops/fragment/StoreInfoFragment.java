@@ -22,7 +22,10 @@ public class StoreInfoFragment extends Fragment {
         SessionManager session = new SessionManager(requireContext());
 
         TextView tvStoreTitle = v.findViewById(R.id.tvStoreTitle);
-        tvStoreTitle.setText(session.getBranch().split(" - ")[0]);
+        TextView tvStoreAddress = v.findViewById(R.id.tvStoreAddress);
+        String branch = session.getBranch();
+        tvStoreTitle.setText(branch.split(" - ")[0]);
+        tvStoreAddress.setText(resolveAddress(branch));
 
         v.findViewById(R.id.btnCallEntrance).setOnClickListener(view -> {
             Intent dial = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:+62228001234"));
@@ -36,5 +39,14 @@ public class StoreInfoFragment extends Fragment {
         });
 
         return v;
+    }
+
+    private String resolveAddress(String branch) {
+        if (branch.contains("Cikarang")) {
+            return "Jl. Niaga Raya Kav. 8, Cikarang Jababeka";
+        } else if (branch.contains("Depok")) {
+            return "Jl. Raya Citayam No. 45, Depok";
+        }
+        return "12 Melati Street, Bandung";
     }
 }

@@ -92,16 +92,40 @@
                 android:inputType="number"
                 android:paddingHorizontal="12dp" />
 
+            <EditText
+                android:id="@+id/etAlternativeId"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_search_box"
+                android:hint="Alternative Product ID (optional, e.g. prod_05)"
+                android:paddingHorizontal="12dp" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveProduct"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:backgroundTint="@color/value_red"
+                android:minHeight="52dp"
                 android:text="Save Product"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textStyle="bold"
+                app:cornerRadius="14dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeleteProduct"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="@color/soft_pink"
+                android:minHeight="48dp"
+                android:text="Delete Product"
+                android:textAllCaps="false"
+                android:textColor="@color/value_red"
+                android:textStyle="bold"
+                android:visibility="gone"
                 app:cornerRadius="14dp" />
         </LinearLayout>
     </LinearLayout>

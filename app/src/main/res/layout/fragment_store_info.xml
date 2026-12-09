@@ -21,6 +21,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvStoreAddress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -132,9 +133,10 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCallEntrance"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:backgroundTint="@color/soft_pink"
+            android:minHeight="52dp"
             android:text="Ask staff at the entrance (Call Store)"
             android:textAllCaps="false"
             android:textColor="@color/value_red"
@@ -145,9 +147,10 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:backgroundTint="@color/out_of_stock_bg"
+            android:minHeight="48dp"
             android:text="Sign Out"
             android:textAllCaps="false"
             android:textColor="@color/charcoal"

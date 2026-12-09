@@ -79,9 +79,10 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogin"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
                 android:backgroundTint="@color/value_red"
+                android:minHeight="52dp"
                 android:text="Sign In"
                 android:textAllCaps="false"
                 android:textColor="@color/white"

@@ -3,6 +3,7 @@ package com.osave.storeops;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.Order;
@@ -49,6 +50,32 @@ public class StaffDashboardActivity extends AppCompatActivity {
 
         findViewById(R.id.btnIssueTicket).setOnClickListener(v ->
                 startActivity(new Intent(this, IssueTicketActivity.class)));
+
+        findViewById(R.id.btnStoreSop).setOnClickListener(v -> showStoreSopDialog(session.getBranch()));
+    }
+
+    private void showStoreSopDialog(String branch) {
+        String address = "12 Melati Street, Bandung";
+        if (branch.contains("Cikarang")) address = "Jl. Niaga Raya Kav. 8, Cikarang Jababeka";
+        else if (branch.contains("Depok")) address = "Jl. Raya Citayam No. 45, Depok";
+
+        String info = "Branch: " + branch + "\n"
+                + "Address: " + address + "\n"
+                + "Hours: Open daily 07:00–22:00\n\n"
+                + "DC Delivery Schedule:\n"
+                + "• Midnight (00:00–05:00): Main Staples & Dry Goods\n"
+                + "• Same Day (11:00–14:00): Fresh Bread & Eggs\n"
+                + "• Next Day (08:00–10:00): Household & Personal Care\n\n"
+                + "Fresh-Item FIFO SOP:\n"
+                + "1. Check expiry dates on bread & eggs every shift.\n"
+                + "2. Place older stock in front (First-In, First-Out).\n"
+                + "3. Log any damaged/expired items in Daily Shift Report.";
+
+        new AlertDialog.Builder(this)
+                .setTitle("Store Info & DC / FIFO SOP")
+                .setMessage(info)
+                .setPositiveButton("Close", null)
+                .show();
     }
 
     @Override

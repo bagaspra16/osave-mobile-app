@@ -76,8 +76,14 @@ public class ProductListActivity extends AppCompatActivity {
                 if (staffMode) {
                     onProductClick(product);
                 } else if (product.isInStock()) {
-                    session.addToCart(new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price));
-                    Toast.makeText(ProductListActivity.this, product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    boolean added = session.addToCartWithStockCheck(
+                            new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price),
+                            product.stock);
+                    if (added) {
+                        Toast.makeText(ProductListActivity.this, product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(ProductListActivity.this, "Stok " + product.name + " hanya tersisa " + product.stock, Toast.LENGTH_SHORT).show();
+                    }
                 } else {
                     onProductClick(product);
                 }
@@ -189,8 +195,14 @@ public class ProductListActivity extends AppCompatActivity {
                 btnAdd.setBackgroundResource(R.drawable.bg_button_primary);
                 btnAdd.setTextColor(getColor(R.color.white));
                 btnAdd.setOnClickListener(v -> {
-                    session.addToCart(new CartItem(p.id, p.name, p.unitSize, p.aisle, 1, p.price));
-                    Toast.makeText(this, p.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    boolean added = session.addToCartWithStockCheck(
+                            new CartItem(p.id, p.name, p.unitSize, p.aisle, 1, p.price),
+                            p.stock);
+                    if (added) {
+                        Toast.makeText(this, p.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, "Stok " + p.name + " hanya tersisa " + p.stock, Toast.LENGTH_SHORT).show();
+                    }
                 });
             } else {
                 btnAdd.setText("Unavailable");

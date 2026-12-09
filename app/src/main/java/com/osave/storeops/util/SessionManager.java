@@ -79,6 +79,29 @@ public class SessionManager {
         saveCart(cart);
     }
 
+    public boolean addToCartWithStockCheck(CartItem newItem, int availableStock) {
+        if (availableStock <= 0) {
+            return false;
+        }
+        List<CartItem> cart = getCart();
+        for (CartItem item : cart) {
+            if (item.productId.equals(newItem.productId)) {
+                if (item.quantity + newItem.quantity > availableStock) {
+                    return false;
+                }
+                item.quantity += newItem.quantity;
+                saveCart(cart);
+                return true;
+            }
+        }
+        if (newItem.quantity > availableStock) {
+            return false;
+        }
+        cart.add(newItem);
+        saveCart(cart);
+        return true;
+    }
+
     public void clearCart() {
         prefs.edit().remove(KEY_CART).apply();
     }

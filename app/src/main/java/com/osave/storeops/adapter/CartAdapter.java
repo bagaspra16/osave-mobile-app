@@ -5,20 +5,26 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.osave.storeops.R;
 import com.osave.storeops.model.CartItem;
 import com.osave.storeops.util.CurrencyFormatter;
 import com.osave.storeops.util.ProductImageHelper;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
     public interface Listener {
         void onQuantityChanged();
+        void onRequestStockReload();
     }
 
     private List<CartItem> items;
+    private Map<String, Integer> stockMap = new HashMap<>();
+    private boolean stockLoaded = false;
     private final Listener listener;
 
     public CartAdapter(List<CartItem> items, Listener listener) {
@@ -28,6 +34,12 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
 
     public void updateList(List<CartItem> newItems) {
         this.items = newItems;
+        notifyDataSetChanged();
+    }
+
+    public void updateStockMap(Map<String, Integer> newStockMap) {
+        this.stockMap = newStockMap != null ? newStockMap : new HashMap<>();
+        this.stockLoaded = true;
         notifyDataSetChanged();
     }
 
@@ -44,18 +56,60 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.VH> {
         h.ivCartImage.setImageResource(ProductImageHelper.getProductImageRes(
                 h.itemView.getContext(), item.productId, item.productName));
         h.tvCartName.setText(item.productName);
-        h.tvCartMeta.setText(item.unitSize + " · " + item.aisle);
         h.tvCartPrice.setText(CurrencyFormatter.formatRp(item.getSubtotal()));
         h.tvQty.setText(String.valueOf(item.quantity));
 
+        if (!stockLoaded) {
+            h.tvCartMeta.setText(item.unitSize + " · " + item.aisle + " · Checking stock...");
+            h.tvCartMeta.setTextColor(h.itemView.getContext().getColor(R.color.muted_gray));
+            h.btnPlus.setAlpha(0.4f);
+        } else {
+            int available = stockMap.containsKey(item.productId) ? stockMap.get(item.productId) : 0;
+            if (available <= 0) {
+                h.tvCartMeta.setText(item.unitSize + " · " + item.aisle + " · Stok habis (0)");
+                h.tvCartMeta.setTextColor(h.itemView.getContext().getColor(R.color.value_red));
+            } else if (item.quantity > available) {
+                h.tvCartMeta.setText(item.unitSize + " · " + item.aisle + " · Melebihi stok (sisa " + available + ")");
+                h.tvCartMeta.setTextColor(h.itemView.getContext().getColor(R.color.value_red));
+            } else {
+                h.tvCartMeta.setText(item.unitSize + " · " + item.aisle + " · Stok: " + available);
+                h.tvCartMeta.setTextColor(h.itemView.getContext().getColor(R.color.muted_gray));
+            }
+            h.btnPlus.setAlpha(item.quantity >= available ? 0.35f : 1.0f);
+        }
+
         h.btnPlus.setOnClickListener(v -> {
+            int pos = h.getAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
+
+            if (!stockLoaded) {
+                Toast.makeText(v.getContext(), "Sedang memuat stok terbaru, coba sebentar lagi...", Toast.LENGTH_SHORT).show();
+                listener.onRequestStockReload();
+                return;
+            }
+
+            int available = stockMap.containsKey(item.productId) ? stockMap.get(item.productId) : 0;
+            if (available <= 0) {
+                Toast.makeText(v.getContext(),
+                        "Stok " + item.productName + " sedang habis (0)",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (item.quantity >= available) {
+                Toast.makeText(v.getContext(),
+                        "Maksimal pembelian " + item.productName + " hanya " + available + " (sesuai stok)",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             item.quantity++;
-            notifyItemChanged(h.getAdapterPosition());
+            notifyItemChanged(pos);
             listener.onQuantityChanged();
         });
 
         h.btnMinus.setOnClickListener(v -> {
             int pos = h.getAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
             if (item.quantity > 1) {
                 item.quantity--;
                 notifyItemChanged(pos);

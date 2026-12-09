@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">O!Save</string>
-    <string name="ask_staff">"? Ask staff"</string>
+    <string name="ask_staff">/? Ask staff</string>
     <string name="get_started">Get Started</string>
 </resources>

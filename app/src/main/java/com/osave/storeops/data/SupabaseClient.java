@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import okhttp3.Call;
@@ -39,6 +40,7 @@ public class SupabaseClient {
     // Local demo fallback store when SUPABASE_URL is not yet configured
     private final List<Product> demoProducts = new ArrayList<>();
     private final List<UserProfile> demoUsers = new ArrayList<>();
+    private final Map<String, String> demoPasswords = new HashMap<>();
     private final List<Order> demoOrders = new ArrayList<>();
     private final List<DailyReport> demoReports = new ArrayList<>();
     private final List<ReorderRequest> demoReorders = new ArrayList<>();
@@ -69,6 +71,8 @@ public class SupabaseClient {
     private void seedDemoData() {
         demoUsers.add(new UserProfile("staff_001", "Budi Santoso (Staff)", "staf@osave.id", "staff", "O!Save Melati - Bandung", "Store Staff"));
         demoUsers.add(new UserProfile("cust_001", "Siti Rahma", "siti@gmail.com", "customer", "O!Save Melati - Bandung", "Regular Member"));
+        demoPasswords.put("staf@osave.id", "123456");
+        demoPasswords.put("siti@gmail.com", "123456");
 
         demoProducts.add(new Product("prod_01", "White rice", "5 kg", "Staples", "Aisle 01", 72000, 24, null));
         demoProducts.add(new Product("prod_02", "Cooking oil", "1 L", "Staples", "Aisle 01", 18000, 30, null));
@@ -108,30 +112,31 @@ public class SupabaseClient {
 
     // --- AUTH ---
     public void login(String email, String password, Callback<UserProfile> cb) {
-        if (isDemoMode()) {
-            if ("staf@osave.id".equalsIgnoreCase(email.trim()) && "123456".equals(password)) {
-                postSuccess(cb, demoUsers.get(0));
-                return;
-            }
-            for (UserProfile u : demoUsers) {
-                if (u.email.equalsIgnoreCase(email.trim())) {
-                    postSuccess(cb, u);
-                    return;
-                }
-            }
-            if (password.length() >= 6) {
-                UserProfile guest = new UserProfile(UUID.randomUUID().toString(), email.split("@")[0], email.trim(), "customer", "O!Save Melati - Bandung", "Regular Member");
-                demoUsers.add(guest);
-                postSuccess(cb, guest);
-            } else {
-                postError(cb, "Invalid email or password (min 6 chars).");
-            }
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
+
+        if ("staf@osave.id".equals(cleanEmail) && !"123456".equals(password)) {
+            postError(cb, "Invalid staff password.");
             return;
         }
 
-        // Real Supabase: query users table by email (and optionally verify via GoTrue)
+        if (isDemoMode()) {
+            for (UserProfile u : demoUsers) {
+                if (u.email != null && u.email.equalsIgnoreCase(cleanEmail)) {
+                    String expectedPass = demoPasswords.get(cleanEmail);
+                    if (expectedPass != null && expectedPass.equals(password)) {
+                        postSuccess(cb, u);
+                    } else {
+                        postError(cb, "Invalid email or password.");
+                    }
+                    return;
+                }
+            }
+            postError(cb, "Account not found. Please register as Customer first.");
+            return;
+        }
+
         try {
-            String encoded = URLEncoder.encode(email.trim(), "UTF-8");
+            String encoded = URLEncoder.encode(cleanEmail, "UTF-8");
             Request req = baseRequest("/rest/v1/users?email=eq." + encoded + "&select=*").get().build();
             http.newCall(req).enqueue(new okhttp3.Callback() {
                 @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
@@ -140,6 +145,11 @@ public class SupabaseClient {
                     Type listType = new TypeToken<List<UserProfile>>() {}.getType();
                     List<UserProfile> users = gson.fromJson(body, listType);
                     if (users != null && !users.isEmpty()) {
+                        String localPass = demoPasswords.get(cleanEmail);
+                        if (localPass != null && !localPass.equals(password)) {
+                            postError(cb, "Invalid email or password.");
+                            return;
+                        }
                         postSuccess(cb, users.get(0));
                     } else {
                         postError(cb, "Account not found. Please register as Customer.");
@@ -152,9 +162,18 @@ public class SupabaseClient {
     }
 
     public void registerCustomer(String name, String email, String password, String branch, String memberType, Callback<UserProfile> cb) {
-        UserProfile profile = new UserProfile(UUID.randomUUID().toString(), name, email.trim(), "customer", branch, memberType);
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
+        UserProfile profile = new UserProfile(UUID.randomUUID().toString(), name, cleanEmail, "customer", branch, memberType);
+
         if (isDemoMode()) {
+            for (UserProfile u : demoUsers) {
+                if (u.email != null && u.email.equalsIgnoreCase(cleanEmail)) {
+                    postError(cb, "Email is already registered. Please login instead.");
+                    return;
+                }
+            }
             demoUsers.add(profile);
+            demoPasswords.put(cleanEmail, password);
             postSuccess(cb, profile);
             return;
         }
@@ -168,9 +187,10 @@ public class SupabaseClient {
             @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
             @Override public void onResponse(Call call, Response response) throws IOException {
                 if (response.isSuccessful()) {
+                    demoPasswords.put(cleanEmail, password);
                     postSuccess(cb, profile);
                 } else {
-                    postError(cb, "Registration failed: " + response.code());
+                    postError(cb, "Registration failed (email may already exist): " + response.code());
                 }
             }
         });
@@ -351,61 +371,115 @@ public class SupabaseClient {
     }
 
     public void completeOrderAndDeductStock(Order order, Callback<Boolean> cb) {
+        Map<String, Integer> requestedQty = new HashMap<>();
+        Map<String, String> itemNames = new HashMap<>();
+        if (order.items != null) {
+            for (CartItem item : order.items) {
+                if (item.productId == null) continue;
+                int prev = requestedQty.containsKey(item.productId) ? requestedQty.get(item.productId) : 0;
+                requestedQty.put(item.productId, prev + item.quantity);
+                itemNames.put(item.productId, item.productName != null ? item.productName : item.productId);
+            }
+        }
+
         if (isDemoMode()) {
-            order.status = "COMPLETED";
-            if (order.items != null) {
-                for (CartItem item : order.items) {
-                    for (Product p : demoProducts) {
-                        if (p.id.equals(item.productId)) {
-                            p.stock = Math.max(0, p.stock - item.quantity);
-                        }
-                    }
+            Map<String, Product> byId = new HashMap<>();
+            for (Product p : demoProducts) {
+                if (p.id != null) byId.put(p.id, p);
+            }
+
+            String stockError = validateRequestedStock(requestedQty, itemNames, byId);
+            if (stockError != null) {
+                postError(cb, stockError);
+                return;
+            }
+
+            for (Map.Entry<String, Integer> entry : requestedQty.entrySet()) {
+                Product p = byId.get(entry.getKey());
+                if (p != null) {
+                    p.stock = Math.max(0, p.stock - entry.getValue());
                 }
             }
+            order.status = "COMPLETED";
             postSuccess(cb, true);
             return;
         }
-        Map<String, Object> patch = new HashMap<>();
-        patch.put("status", "COMPLETED");
-        RequestBody body = RequestBody.create(gson.toJson(patch), JSON);
-        Request req = baseRequest("/rest/v1/orders?order_id=eq." + order.orderId).patch(body).build();
-        http.newCall(req).enqueue(new okhttp3.Callback() {
-            @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
-            @Override public void onResponse(Call call, Response response) {
-                if (response.isSuccessful()) {
-                    // Deduct stock for each item with a single product fetch
-                    if (order.items != null && !order.items.isEmpty()) {
-                        deductOrderItemsStock(order.items);
-                    }
-                    postSuccess(cb, true);
-                } else {
-                    postError(cb, "Failed to complete order: " + response.code());
-                }
-            }
-        });
-    }
 
-    private void deductOrderItemsStock(List<CartItem> items) {
+        // Real Supabase: wajib cek stok terbaru dulu sebelum ubah status menjadi COMPLETED
         getProducts(null, new Callback<List<Product>>() {
             @Override
             public void onSuccess(List<Product> products) {
                 Map<String, Product> byId = new HashMap<>();
-                for (Product p : products) {
-                    byId.put(p.id, p);
-                }
-                for (CartItem item : items) {
-                    Product p = byId.get(item.productId);
-                    if (p != null) {
-                        p.stock = Math.max(0, p.stock - item.quantity);
-                        upsertProduct(p, new Callback<Product>() {
-                            @Override public void onSuccess(Product r) {}
-                            @Override public void onError(String m) {}
-                        });
+                if (products != null) {
+                    for (Product p : products) {
+                        if (p.id != null) byId.put(p.id, p);
                     }
                 }
+
+                String stockError = validateRequestedStock(requestedQty, itemNames, byId);
+                if (stockError != null) {
+                    postError(cb, stockError);
+                    return;
+                }
+
+                Map<String, Object> patch = new HashMap<>();
+                patch.put("status", "COMPLETED");
+                RequestBody body = RequestBody.create(gson.toJson(patch), JSON);
+                Request req = baseRequest("/rest/v1/orders?order_id=eq." + order.orderId).patch(body).build();
+                http.newCall(req).enqueue(new okhttp3.Callback() {
+                    @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
+                    @Override public void onResponse(Call call, Response response) {
+                        if (response.isSuccessful()) {
+                            for (Map.Entry<String, Integer> entry : requestedQty.entrySet()) {
+                                Product p = byId.get(entry.getKey());
+                                if (p != null) {
+                                    p.stock = Math.max(0, p.stock - entry.getValue());
+                                    upsertProduct(p, new Callback<Product>() {
+                                        @Override public void onSuccess(Product r) {}
+                                        @Override public void onError(String m) {}
+                                    });
+                                }
+                            }
+                            postSuccess(cb, true);
+                        } else {
+                            postError(cb, "Failed to complete order: " + response.code());
+                        }
+                    }
+                });
             }
-            @Override public void onError(String message) {}
+
+            @Override
+            public void onError(String message) {
+                postError(cb, "Gagal memverifikasi stok terbaru: " + message);
+            }
         });
+    }
+
+    private String validateRequestedStock(
+            Map<String, Integer> requestedQty,
+            Map<String, String> itemNames,
+            Map<String, Product> productMap) {
+        StringBuilder errors = new StringBuilder();
+        for (Map.Entry<String, Integer> entry : requestedQty.entrySet()) {
+            String pid = entry.getKey();
+            int req = entry.getValue();
+            String name = itemNames.get(pid);
+            Product p = productMap.get(pid);
+
+            if (p == null) {
+                errors.append("• ").append(name).append(" tidak ditemukan di inventaris\n");
+            } else if (p.stock <= 0) {
+                errors.append("• ").append(name).append(" stok habis (tersedia 0, dipesan ").append(req).append(")\n");
+            } else if (p.stock < req) {
+                errors.append("• ").append(name).append(" stok tersisa ").append(p.stock).append(", dipesan ").append(req).append("\n");
+            }
+        }
+        if (errors.length() > 0) {
+            return "Stok tidak mencukupi untuk menyelesaikan pesanan:\n\n"
+                    + errors.toString().trim()
+                    + "\n\nSilakan lakukan restock / Stock Opname terlebih dahulu.";
+        }
+        return null;
     }
 
     // --- DAILY REPORTS ---

@@ -46,9 +46,15 @@ public class ProductDetailActivity extends AppCompatActivity {
             tvStock.setText("✓ In stock (" + product.stock + ")");
             tvStock.setBackgroundResource(R.drawable.bg_badge_in_stock);
             btnAddToCard.setOnClickListener(v -> {
-                session.addToCart(new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price));
-                Toast.makeText(this, product.name + " added to Card", Toast.LENGTH_SHORT).show();
-                finish();
+                boolean added = session.addToCartWithStockCheck(
+                        new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price),
+                        product.stock);
+                if (added) {
+                    Toast.makeText(this, product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(this, "Stok " + product.name + " hanya tersisa " + product.stock, Toast.LENGTH_SHORT).show();
+                }
             });
         } else {
             tvStock.setText("Out of stock");
@@ -70,9 +76,15 @@ public class ProductDetailActivity extends AppCompatActivity {
                             cardAlt.setVisibility(View.VISIBLE);
                             tvAltInfo.setText(alt.name + " · " + alt.unitSize + " — " + CurrencyFormatter.formatRp(alt.price) + " · In stock");
                             btnAddAlt.setOnClickListener(v -> {
-                                session.addToCart(new CartItem(alt.id, alt.name, alt.unitSize, alt.aisle, 1, alt.price));
-                                Toast.makeText(ProductDetailActivity.this, alt.name + " added to Card", Toast.LENGTH_SHORT).show();
-                                finish();
+                                boolean added = session.addToCartWithStockCheck(
+                                        new CartItem(alt.id, alt.name, alt.unitSize, alt.aisle, 1, alt.price),
+                                        alt.stock);
+                                if (added) {
+                                    Toast.makeText(ProductDetailActivity.this, alt.name + " added to Card", Toast.LENGTH_SHORT).show();
+                                    finish();
+                                } else {
+                                    Toast.makeText(ProductDetailActivity.this, "Stok " + alt.name + " hanya tersisa " + alt.stock, Toast.LENGTH_SHORT).show();
+                                }
                             });
                             btnViewAlt.setOnClickListener(v -> {
                                 Intent i = new Intent(ProductDetailActivity.this, ProductDetailActivity.class);

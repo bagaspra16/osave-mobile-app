@@ -35,6 +35,7 @@ public class HomeFragment extends Fragment {
     private List<Product> allProducts = new ArrayList<>();
     private View cardActivePickup;
     private TextView tvActivePickupInfo;
+    private EditText etSearch;
     private SessionManager session;
 
     @Nullable
@@ -74,8 +75,14 @@ public class HomeFragment extends Fragment {
             @Override
             public void onActionClick(Product product) {
                 if (product.isInStock()) {
-                    session.addToCart(new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price));
-                    Toast.makeText(requireContext(), product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    boolean added = session.addToCartWithStockCheck(
+                            new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price),
+                            product.stock);
+                    if (added) {
+                        Toast.makeText(requireContext(), product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(requireContext(), "Stok " + product.name + " hanya tersisa " + product.stock, Toast.LENGTH_SHORT).show();
+                    }
                 } else {
                     onProductClick(product);
                 }
@@ -86,7 +93,7 @@ public class HomeFragment extends Fragment {
         });
         rvDeals.setAdapter(adapter);
 
-        EditText etSearch = v.findViewById(R.id.etSearch);
+        etSearch = v.findViewById(R.id.etSearch);
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -103,6 +110,7 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         loadActivePickupOrder();
+        loadDeals();
     }
 
     private void loadActivePickupOrder() {
@@ -133,9 +141,10 @@ public class HomeFragment extends Fragment {
         SupabaseClient.getInstance().getProducts(null, new SupabaseClient.Callback<List<Product>>() {
             @Override
             public void onSuccess(List<Product> result) {
+                if (!isAdded()) return;
                 allProducts = result;
-                int limit = Math.min(5, result.size());
-                adapter.updateList(result.subList(0, limit));
+                String currentQuery = etSearch != null ? etSearch.getText().toString() : "";
+                filter(currentQuery);
             }
 
             @Override

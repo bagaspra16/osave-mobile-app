@@ -106,6 +106,15 @@ public class StaffOrderVerificationActivity extends AppCompatActivity {
         return null;
     }
 
+    private void showVerificationRejectedDialog(String message) {
+        if (isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Verifikasi Ditolak")
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
     private void showConfirmScannedOrderDialog(Order order) {
         StringBuilder sb = new StringBuilder();
         sb.append("Customer: ").append(order.customerName).append("\n");
@@ -136,7 +145,7 @@ public class StaffOrderVerificationActivity extends AppCompatActivity {
 
                             @Override
                             public void onError(String message) {
-                                Toast.makeText(StaffOrderVerificationActivity.this, message, Toast.LENGTH_SHORT).show();
+                                showVerificationRejectedDialog(message);
                             }
                         }))
                 .setNegativeButton("Cancel", null)
@@ -239,7 +248,7 @@ public class StaffOrderVerificationActivity extends AppCompatActivity {
                     @Override
                     public void onError(String message) {
                         h.btnConfirm.setEnabled(true);
-                        Toast.makeText(StaffOrderVerificationActivity.this, message, Toast.LENGTH_SHORT).show();
+                        showVerificationRejectedDialog(message);
                     }
                 });
             });

@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="256dp"
+    android:height="256dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <!-- Warm cream background -->
+    <path
+        android:fillColor="#FAF7F1"
+        android:pathData="M0,0h256v256h-256z" />
+    <!-- Bottle cap -->
+    <path
+        android:fillColor="#1E7E34"
+        android:pathData="M112,38h32v18h-32z" />
+    <!-- Bottle neck -->
+    <path
+        android:fillColor="#2E9E49"
+        android:pathData="M104,56h48l14,22h-76z" />
+    <!-- Bottle body -->
+    <path
+        android:fillColor="#34B453"
+        android:pathData="M90,78h76c10,0 16,8 16,18v104c0,10 -8,18 -18,18H92c-10,0 -18,-8 -18,-18V96c0,-10 6,-18 16,-18z" />
+    <!-- Label -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M88,112h80v64h-80z" />
+    <!-- Lemon drop accent on label -->
+    <path
+        android:fillColor="#F5C518"
+        android:pathData="M128,124c-11,12 -16,20 -16,28c0,9 7,16 16,16s16,-7 16,-16c0,-8 -5,-16 -16,-28z" />
+</vector>

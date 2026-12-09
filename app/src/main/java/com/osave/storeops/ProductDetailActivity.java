@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,6 +13,7 @@ import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.CartItem;
 import com.osave.storeops.model.Product;
 import com.osave.storeops.util.CurrencyFormatter;
+import com.osave.storeops.util.ProductImageHelper;
 import com.osave.storeops.util.SessionManager;
 import java.util.List;
 
@@ -28,6 +30,8 @@ public class ProductDetailActivity extends AppCompatActivity {
         }
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        ((ImageView) findViewById(R.id.ivProductHero)).setImageResource(
+                ProductImageHelper.getProductImageRes(this, product.id, product.name));
         ((TextView) findViewById(R.id.tvUnitHero)).setText(product.unitSize);
         ((TextView) findViewById(R.id.tvName)).setText(product.name);
         ((TextView) findViewById(R.id.tvAisle)).setText(product.aisle + " · " + product.category);

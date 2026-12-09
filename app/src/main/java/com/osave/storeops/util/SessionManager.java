@@ -105,4 +105,18 @@ public class SessionManager {
     public void clearCart() {
         prefs.edit().remove(KEY_CART).apply();
     }
+
+    public void saveProductImagePreset(String productId, String presetKey) {
+        if (productId == null || productId.isEmpty()) return;
+        if (presetKey == null || presetKey.isEmpty() || "auto".equals(presetKey)) {
+            prefs.edit().remove("img_preset_" + productId).apply();
+        } else {
+            prefs.edit().putString("img_preset_" + productId, presetKey).apply();
+        }
+    }
+
+    public String getProductImagePreset(String productId) {
+        if (productId == null || productId.isEmpty()) return null;
+        return prefs.getString("img_preset_" + productId, null);
+    }
 }

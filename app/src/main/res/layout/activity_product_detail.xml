@@ -21,31 +21,41 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
-            android:layout_height="150dp"
+            android:layout_height="200dp"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_button_secondary"
-            android:gravity="center"
-            android:orientation="vertical">
+            app:cardBackgroundColor="@color/warm_white"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="1dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="O!Save"
-                android:textColor="@color/value_red"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
-            <TextView
-                android:id="@+id/tvUnitHero"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="5 kg"
-                android:textColor="@color/deep_red"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/ivProductHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Product image"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_product_default" />
+
+                <TextView
+                    android:id="@+id/tvUnitHero"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/bg_button_secondary"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="5 kg"
+                    android:textColor="@color/deep_red"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+        </androidx.cardview.widget.CardView>
 
         <TextView
             android:id="@+id/tvName"

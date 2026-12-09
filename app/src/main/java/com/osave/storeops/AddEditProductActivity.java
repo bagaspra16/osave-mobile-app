@@ -2,9 +2,11 @@ package com.osave.storeops;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -12,6 +14,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.Product;
+import com.osave.storeops.util.ProductImageHelper;
+import com.osave.storeops.util.SessionManager;
 
 public class AddEditProductActivity extends AppCompatActivity {
     private Product editingProduct;
@@ -31,11 +35,17 @@ public class AddEditProductActivity extends AppCompatActivity {
         EditText etPrice = findViewById(R.id.etPrice);
         EditText etStock = findViewById(R.id.etStock);
         EditText etAlternativeId = findViewById(R.id.etAlternativeId);
+        ImageView ivImagePreview = findViewById(R.id.ivImagePreview);
+        Spinner spinnerImagePreset = findViewById(R.id.spinnerImagePreset);
         Button btnDelete = findViewById(R.id.btnDeleteProduct);
 
         String[] cats = {"Staples", "Snacks & Drinks", "Household", "Personal Care"};
         spinnerCat.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, cats));
 
+        spinnerImagePreset.setAdapter(new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_dropdown_item, ProductImageHelper.PRESET_LABELS));
+
+        SessionManager session = new SessionManager(this);
         editingProduct = (Product) getIntent().getSerializableExtra("PRODUCT");
         if (editingProduct != null) {
             tvTitle.setText("Edit Product");
@@ -50,11 +60,38 @@ public class AddEditProductActivity extends AppCompatActivity {
             for (int i = 0; i < cats.length; i++) {
                 if (cats[i].equals(editingProduct.category)) spinnerCat.setSelection(i);
             }
+            String savedPreset = session.getProductImagePreset(editingProduct.id);
+            if (savedPreset != null) {
+                for (int i = 0; i < ProductImageHelper.PRESET_KEYS.length; i++) {
+                    if (ProductImageHelper.PRESET_KEYS[i].equals(savedPreset)) {
+                        spinnerImagePreset.setSelection(i);
+                        break;
+                    }
+                }
+            }
+            ivImagePreview.setImageResource(ProductImageHelper.getProductImageRes(
+                    this, editingProduct.id, editingProduct.name));
             btnDelete.setVisibility(View.VISIBLE);
             btnDelete.setOnClickListener(v -> confirmDelete());
         } else {
             tvTitle.setText("Add Product");
         }
+
+        spinnerImagePreset.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String key = ProductImageHelper.PRESET_KEYS[position];
+                if ("auto".equals(key)) {
+                    String pid = editingProduct != null ? editingProduct.id : "";
+                    String pname = etName.getText().toString().trim();
+                    ivImagePreview.setImageResource(ProductImageHelper.getProductImageRes(
+                            AddEditProductActivity.this, pid, pname));
+                } else {
+                    ivImagePreview.setImageResource(ProductImageHelper.getPresetRes(key));
+                }
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
 
         findViewById(R.id.btnSaveProduct).setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
@@ -91,9 +128,11 @@ public class AddEditProductActivity extends AppCompatActivity {
             p.stock = stock;
             p.alternativeProductId = altId.isEmpty() ? null : altId;
 
+            String selectedPresetKey = ProductImageHelper.PRESET_KEYS[spinnerImagePreset.getSelectedItemPosition()];
             SupabaseClient.getInstance().upsertProduct(p, new SupabaseClient.Callback<Product>() {
                 @Override
                 public void onSuccess(Product result) {
+                    session.saveProductImagePreset(result.id, selectedPresetKey);
                     Toast.makeText(AddEditProductActivity.this, "Product saved!", Toast.LENGTH_SHORT).show();
                     finish();
                 }

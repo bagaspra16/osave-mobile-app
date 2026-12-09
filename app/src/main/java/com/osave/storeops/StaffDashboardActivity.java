@@ -72,7 +72,7 @@ public class StaffDashboardActivity extends AppCompatActivity {
                 + "3. Log any damaged/expired items in Daily Shift Report.";
 
         new AlertDialog.Builder(this)
-                .setTitle("Store Info & DC / FIFO SOP")
+                .setTitle("Store Guidelines & FIFO SOP")
                 .setMessage(info)
                 .setPositiveButton("Close", null)
                 .show();

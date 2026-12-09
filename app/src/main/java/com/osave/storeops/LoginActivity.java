@@ -21,15 +21,7 @@ public class LoginActivity extends AppCompatActivity {
         EditText etEmail = findViewById(R.id.etEmail);
         EditText etPassword = findViewById(R.id.etPassword);
         Button btnLogin = findViewById(R.id.btnLogin);
-        TextView tvQuickDemo = findViewById(R.id.tvQuickDemo);
         TextView tvGoRegister = findViewById(R.id.tvGoRegister);
-
-        tvQuickDemo.setOnClickListener(v -> {
-            etEmail.setText("staf@osave.id");
-            etPassword.setText("123456");
-            etEmail.setError(null);
-            etPassword.setError(null);
-        });
 
         tvGoRegister.setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class)));

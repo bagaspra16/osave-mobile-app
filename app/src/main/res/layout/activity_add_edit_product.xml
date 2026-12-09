@@ -92,6 +92,36 @@
                 android:inputType="number"
                 android:paddingHorizontal="12dp" />
 
+<<<<<<< HEAD
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etBarcode"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_search_box"
+                    android:hint="Barcode (optional)"
+                    android:inputType="number"
+                    android:paddingHorizontal="12dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScanBarcode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="@color/soft_pink"
+                    android:text="Scan"
+                    android:textAllCaps="false"
+                    android:textColor="@color/value_red"
+                    android:textStyle="bold"
+                    app:cornerRadius="12dp" />
+=======
             <EditText
                 android:id="@+id/etAlternativeId"
                 android:layout_width="match_parent"
@@ -140,6 +170,7 @@
                     android:layout_height="48dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_search_box" />
+>>>>>>> origin/main
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

@@ -28,10 +28,13 @@ import com.osave.storeops.adapter.CartAdapter;
 import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.CartItem;
 import com.osave.storeops.model.Order;
+import com.osave.storeops.model.Product;
 import com.osave.storeops.util.CurrencyFormatter;
 import com.osave.storeops.util.SessionManager;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CardFragment extends Fragment {
     private SessionManager session;
@@ -52,22 +55,121 @@ public class CardFragment extends Fragment {
 
         cart = session.getCart();
         rvCart.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new CartAdapter(cart, () -> {
-            session.saveCart(cart);
-            updateTotal();
+        adapter = new CartAdapter(cart, new CartAdapter.Listener() {
+            @Override
+            public void onQuantityChanged() {
+                session.saveCart(cart);
+                updateTotal();
+            }
+
+            @Override
+            public void onRequestStockReload() {
+                loadLatestStock();
+            }
         });
         rvCart.setAdapter(adapter);
         updateTotal();
+        loadLatestStock();
 
         btnCheckout.setOnClickListener(view -> {
             if (cart.isEmpty()) {
                 Toast.makeText(requireContext(), "Your Shopping Card is empty", Toast.LENGTH_SHORT).show();
                 return;
             }
-            showPaymentDialog();
+            validateStockAndProceed(this::showPaymentDialog);
         });
 
         return v;
+    }
+
+    private void loadLatestStock() {
+        SupabaseClient.getInstance().getProducts(null, new SupabaseClient.Callback<List<Product>>() {
+            @Override
+            public void onSuccess(List<Product> result) {
+                if (!isAdded() || adapter == null) return;
+                Map<String, Integer> map = new HashMap<>();
+                if (result != null) {
+                    for (Product p : result) {
+                        if (p.id != null) {
+                            map.put(p.id, p.stock);
+                        }
+                    }
+                }
+                adapter.updateStockMap(map);
+            }
+
+            @Override
+            public void onError(String message) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), "Gagal memuat stok: " + message, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void validateStockAndProceed(Runnable onValid) {
+        btnCheckout.setEnabled(false);
+        SupabaseClient.getInstance().getProducts(null, new SupabaseClient.Callback<List<Product>>() {
+            @Override
+            public void onSuccess(List<Product> products) {
+                if (!isAdded()) return;
+                btnCheckout.setEnabled(true);
+
+                Map<String, Integer> stockMap = new HashMap<>();
+                if (products != null) {
+                    for (Product p : products) {
+                        if (p.id != null) {
+                            stockMap.put(p.id, p.stock);
+                        }
+                    }
+                }
+                adapter.updateStockMap(stockMap);
+
+                Map<String, Integer> requestedQty = new HashMap<>();
+                Map<String, String> itemNames = new HashMap<>();
+                for (CartItem item : cart) {
+                    if (item.productId == null) continue;
+                    int prev = requestedQty.containsKey(item.productId) ? requestedQty.get(item.productId) : 0;
+                    requestedQty.put(item.productId, prev + item.quantity);
+                    itemNames.put(item.productId, item.productName);
+                }
+
+                StringBuilder errors = new StringBuilder();
+                for (Map.Entry<String, Integer> entry : requestedQty.entrySet()) {
+                    String pid = entry.getKey();
+                    int req = entry.getValue();
+                    String name = itemNames.get(pid);
+                    int available = stockMap.containsKey(pid) ? stockMap.get(pid) : 0;
+
+                    if (available <= 0) {
+                        errors.append("• ").append(name).append(" sedang habis (stok: 0)\n");
+                    } else if (req > available) {
+                        errors.append("• ").append(name)
+                                .append(" dipesan ").append(req)
+                                .append(", stok tersisa ").append(available).append("\n");
+                    }
+                }
+
+                if (errors.length() > 0) {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Stok Tidak Mencukupi")
+                            .setMessage("Pesanan tidak dapat diproses karena jumlah melebihi stok:\n\n"
+                                    + errors.toString().trim()
+                                    + "\n\nSilakan kurangi atau hapus barang tersebut terlebih dahulu.")
+                            .setPositiveButton("OK", null)
+                            .show();
+                    return;
+                }
+
+                onValid.run();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (!isAdded()) return;
+                btnCheckout.setEnabled(true);
+                Toast.makeText(requireContext(), "Gagal mengecek stok: " + message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showPaymentDialog() {
@@ -104,7 +206,6 @@ public class CardFragment extends Fragment {
         rgMethod.check(rbQris.getId());
         container.addView(rgMethod);
 
-        // QRIS Preview
         LinearLayout qrisBox = new LinearLayout(requireContext());
         qrisBox.setOrientation(LinearLayout.VERTICAL);
         qrisBox.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -129,7 +230,6 @@ public class CardFragment extends Fragment {
         qrisBox.addView(tvQrisHint);
         container.addView(qrisBox);
 
-        // Virtual Account Preview
         LinearLayout vaBox = new LinearLayout(requireContext());
         vaBox.setOrientation(LinearLayout.VERTICAL);
         vaBox.setPadding(0, pad / 2, 0, pad / 4);
@@ -163,7 +263,8 @@ public class CardFragment extends Fragment {
         new AlertDialog.Builder(requireContext())
                 .setTitle("In-App Payment")
                 .setView(container)
-                .setPositiveButton("Saya Sudah Bayar (Confirm Payment)", (dialog, which) -> submitPaidOrder(orderId, total))
+                .setPositiveButton("Saya Sudah Bayar (Confirm Payment)", (dialog, which) ->
+                        validateStockAndProceed(() -> submitPaidOrder(orderId, total)))
                 .setNegativeButton("Batal", null)
                 .show();
     }
@@ -183,6 +284,7 @@ public class CardFragment extends Fragment {
         SupabaseClient.getInstance().createOrder(order, new SupabaseClient.Callback<Order>() {
             @Override
             public void onSuccess(Order result) {
+                if (!isAdded()) return;
                 btnCheckout.setEnabled(true);
                 session.clearCart();
                 cart.clear();
@@ -195,6 +297,7 @@ public class CardFragment extends Fragment {
 
             @Override
             public void onError(String message) {
+                if (!isAdded()) return;
                 btnCheckout.setEnabled(true);
                 Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
             }
@@ -208,6 +311,7 @@ public class CardFragment extends Fragment {
             cart = session.getCart();
             adapter.updateList(cart);
             updateTotal();
+            loadLatestStock();
         }
     }
 

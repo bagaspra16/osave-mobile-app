@@ -6,6 +6,7 @@ public class UserProfile {
     public String uid;
     public String name;
     public String email;
+    public String password;
     public String role;
     public String branch;
     @SerializedName("member_type")

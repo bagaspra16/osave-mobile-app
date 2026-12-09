@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="border_cream">#EAE4DA</color>
+    <color name="charcoal">#262626</color>
+    <color name="deep_red">#691218</color>
+    <color name="muted_gray">#6E6A65</color>
+    <color name="out_of_stock_bg">#ECECEC</color>
+    <color name="out_of_stock_text">#6E6A65</color>
+    <color name="soft_pink">#FAEBEB</color>
+    <color name="success_green">#1E7E34</color>
+    <color name="value_red">#BE1920</color>
+    <color name="warm_white">#FAF7F1</color>
+    <color name="white">#FFFFFF</color>
+    <string name="app_name">O!Save</string>
+    <string name="ask_staff"> Ask staff</string>
+    <string name="get_started">Get Started</string>
+    <style name="Theme.OSaveStoreOps" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/value_red</item>
+        <item name="colorPrimaryVariant">@color/deep_red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/soft_pink</item>
+        <item name="colorOnSecondary">@color/value_red</item>
+        <item name="android:statusBarColor">@color/deep_red</item>
+        <item name="android:windowBackground">@color/warm_white</item>
+        <item name="android:textColor">@color/charcoal</item>
+    </style>
+    <style name="Theme.OSaveStoreOps.Welcome" parent="Theme.OSaveStoreOps">
+        <item name="android:statusBarColor">@color/value_red</item>
+        <item name="android:windowBackground">@color/value_red</item>
+    </style>
+</resources>

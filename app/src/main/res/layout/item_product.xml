@@ -81,6 +81,16 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/btnFav"
+            android:layout_width="44dp"
+            android:layout_height="36dp"
+            android:contentDescription="Favorite"
+            android:gravity="center"
+            android:text="♡"
+            android:textColor="@color/value_red"
+            android:textSize="24sp" />
+
+        <TextView
             android:id="@+id/btnAction"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

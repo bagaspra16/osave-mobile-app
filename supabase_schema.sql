@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS public.users (
     uid TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL DEFAULT 'OsaveDefault#26',
     role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'staff')),
     branch TEXT NOT NULL DEFAULT 'O!Save Melati - Bandung',
     member_type TEXT NOT NULL DEFAULT 'Regular Member',
@@ -23,8 +24,12 @@ CREATE TABLE IF NOT EXISTS public.products (
     price BIGINT NOT NULL,
     stock INTEGER NOT NULL DEFAULT 0,
     alternative_product_id TEXT,
+    barcode TEXT UNIQUE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- (Existing project? Run this once to add the barcode column)
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS barcode TEXT UNIQUE;
 
 -- 3. Orders table
 CREATE TABLE IF NOT EXISTS public.orders (
@@ -107,6 +112,23 @@ INSERT INTO public.products (id, name, unit_size, category, aisle, price, stock,
 ON CONFLICT (id) DO NOTHING;
 
 -- Pre-registered Staff account profile
-INSERT INTO public.users (uid, name, email, role, branch, member_type) VALUES
-('staff_001', 'Budi Santoso (Staff)', 'staf@osave.id', 'staff', 'O!Save Melati - Bandung', 'Store Staff')
+INSERT INTO public.users (uid, name, email, password, role, branch, member_type) VALUES
+('staff_001', 'Budi Santoso (Staff)', 'staf@osave.id', 'OsaveStaff2026!', 'staff', 'O!Save Melati - Bandung', 'Store Staff')
 ON CONFLICT (email) DO NOTHING;
+
+-- Demo barcodes (EAN-13) so the scanner can be tested. Replace with real product barcodes.
+UPDATE public.products SET barcode = '8999000000016' WHERE id = 'prod_01' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000023' WHERE id = 'prod_02' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000030' WHERE id = 'prod_03' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000047' WHERE id = 'prod_04' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000054' WHERE id = 'prod_05' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000061' WHERE id = 'prod_06' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000078' WHERE id = 'prod_07' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000085' WHERE id = 'prod_08' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000092' WHERE id = 'prod_09' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000108' WHERE id = 'prod_10' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000115' WHERE id = 'prod_11' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000122' WHERE id = 'prod_12' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000139' WHERE id = 'prod_13' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000146' WHERE id = 'prod_14' AND barcode IS NULL;
+UPDATE public.products SET barcode = '8999000000153' WHERE id = 'prod_15' AND barcode IS NULL;

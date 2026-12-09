@@ -1,0 +1,130 @@
+[
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_add_edit_product.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_add_edit_product.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/drawable_bg_button_secondary.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/drawable/bg_button_secondary.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_product_list.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_product_list.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_product_detail.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_product_detail.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_register.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_register.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/menu_bottom_nav_customer.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/menu/bottom_nav_customer.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_staff_dashboard.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_staff_dashboard.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/drawable_bg_badge_out_stock.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/drawable/bg_badge_out_stock.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_report_history.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_report_history.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_report_detail.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_report_detail.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_welcome.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_welcome.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/drawable_bg_card_white.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/drawable/bg_card_white.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_customer_main.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_customer_main.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_item_staff_order.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/item_staff_order.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_fragment_categories.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/fragment_categories.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_reorder.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_reorder.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_fragment_store_info.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/fragment_store_info.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_item_order_history.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/item_order_history.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_item_cart.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/item_cart.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_daily_report.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_daily_report.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/drawable_bg_search_box.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/drawable/bg_search_box.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_issue_ticket.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_issue_ticket.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/drawable_ic_barcode_scan.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/drawable/ic_barcode_scan.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/drawable_bg_badge_in_stock.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/drawable/bg_badge_in_stock.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_staff_orders.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_staff_orders.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_saved.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_saved.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/drawable_bg_button_primary.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/drawable/bg_button_primary.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_login.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_login.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_fragment_card.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/fragment_card.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_activity_checkout_qr.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/activity_checkout_qr.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_fragment_home.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/fragment_home.xml"
+    },
+    {
+        "merged": "com.osave.storeops.app-debug-33:/layout_item_product.xml.flat",
+        "source": "com.osave.storeops.app-main-35:/layout/item_product.xml"
+    }
+]

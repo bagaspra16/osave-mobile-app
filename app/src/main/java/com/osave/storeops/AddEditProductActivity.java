@@ -10,8 +10,14 @@ import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+<<<<<<< HEAD
+import androidx.activity.result.ActivityResultLauncher;
+=======
 import androidx.appcompat.app.AlertDialog;
+>>>>>>> origin/main
 import androidx.appcompat.app.AppCompatActivity;
+import com.journeyapps.barcodescanner.ScanContract;
+import com.journeyapps.barcodescanner.ScanOptions;
 import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.Product;
 import com.osave.storeops.util.ProductImageHelper;
@@ -34,10 +40,25 @@ public class AddEditProductActivity extends AppCompatActivity {
         EditText etAisle = findViewById(R.id.etAisle);
         EditText etPrice = findViewById(R.id.etPrice);
         EditText etStock = findViewById(R.id.etStock);
+<<<<<<< HEAD
+        EditText etBarcode = findViewById(R.id.etBarcode);
+
+        ActivityResultLauncher<ScanOptions> scanLauncher = registerForActivityResult(new ScanContract(), result -> {
+            if (result.getContents() != null) etBarcode.setText(result.getContents());
+        });
+        findViewById(R.id.btnScanBarcode).setOnClickListener(v -> {
+            ScanOptions options = new ScanOptions();
+            options.setPrompt("Scan barcode produk");
+            options.setBeepEnabled(true);
+            options.setOrientationLocked(false);
+            scanLauncher.launch(options);
+        });
+=======
         EditText etAlternativeId = findViewById(R.id.etAlternativeId);
         ImageView ivImagePreview = findViewById(R.id.ivImagePreview);
         Spinner spinnerImagePreset = findViewById(R.id.spinnerImagePreset);
         Button btnDelete = findViewById(R.id.btnDeleteProduct);
+>>>>>>> origin/main
 
         String[] cats = {"Staples", "Snacks & Drinks", "Household", "Personal Care"};
         spinnerCat.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, cats));
@@ -54,9 +75,13 @@ public class AddEditProductActivity extends AppCompatActivity {
             etAisle.setText(editingProduct.aisle);
             etPrice.setText(String.valueOf(editingProduct.price));
             etStock.setText(String.valueOf(editingProduct.stock));
+<<<<<<< HEAD
+            if (editingProduct.barcode != null) etBarcode.setText(editingProduct.barcode);
+=======
             if (editingProduct.alternativeProductId != null) {
                 etAlternativeId.setText(editingProduct.alternativeProductId);
             }
+>>>>>>> origin/main
             for (int i = 0; i < cats.length; i++) {
                 if (cats[i].equals(editingProduct.category)) spinnerCat.setSelection(i);
             }
@@ -126,7 +151,12 @@ public class AddEditProductActivity extends AppCompatActivity {
             p.aisle = aisle;
             p.price = price;
             p.stock = stock;
+<<<<<<< HEAD
+            String barcode = etBarcode.getText().toString().trim();
+            p.barcode = barcode.isEmpty() ? null : barcode;
+=======
             p.alternativeProductId = altId.isEmpty() ? null : altId;
+>>>>>>> origin/main
 
             String selectedPresetKey = ProductImageHelper.PRESET_KEYS[spinnerImagePreset.getSelectedItemPosition()];
             SupabaseClient.getInstance().upsertProduct(p, new SupabaseClient.Callback<Product>() {

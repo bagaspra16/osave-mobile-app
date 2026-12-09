@@ -63,6 +63,55 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Active Pickup QR Banner -->
+        <LinearLayout
+            android:id="@+id/cardActivePickup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card_white"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ACTIVE PICKUP QR"
+                    android:textColor="@color/success_green"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvActivePickupInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Order #OSV-123456 · Tap to show QR"
+                    android:textColor="@color/charcoal"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_button_primary"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:text="Show QR"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- Search Bar -->
         <EditText
             android:id="@+id/etSearch"
@@ -170,11 +219,14 @@
             <TextView
                 android:id="@+id/catStaples"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card_white"
                 android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="8dp"
                 android:text="Staples"
                 android:textColor="@color/charcoal"
                 android:textStyle="bold" />
@@ -182,11 +234,14 @@
             <TextView
                 android:id="@+id/catSnacks"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card_white"
                 android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="8dp"
                 android:text="Snacks &amp; Drinks"
                 android:textColor="@color/charcoal"
                 android:textStyle="bold" />
@@ -201,11 +256,14 @@
             <TextView
                 android:id="@+id/catHousehold"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card_white"
                 android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="8dp"
                 android:text="Household"
                 android:textColor="@color/charcoal"
                 android:textStyle="bold" />
@@ -213,11 +271,14 @@
             <TextView
                 android:id="@+id/catPersonal"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card_white"
                 android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="8dp"
                 android:text="Personal Care"
                 android:textColor="@color/charcoal"
                 android:textStyle="bold" />

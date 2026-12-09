@@ -8,14 +8,34 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <TextView
-        android:id="@+id/tvOrderId"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Order #OSV-123456"
-        android:textColor="@color/value_red"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvOrderId"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Order #OSV-123456"
+            android:textColor="@color/value_red"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvPaidBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_badge_in_stock"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:text="PAID • READY FOR PICKUP"
+            android:textColor="@color/success_green"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tvCustomer"
@@ -27,10 +47,32 @@
         android:textSize="13sp" />
 
     <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Order Items"
+        android:textColor="@color/muted_gray"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/layoutOrderItems"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:background="@color/border_cream" />
+
+    <TextView
         android:id="@+id/tvTotal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:text="Rp72.000"
         android:textColor="@color/deep_red"
         android:textSize="18sp"
@@ -39,10 +81,11 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnConfirmScan"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:backgroundTint="@color/value_red"
-        android:text="Confirm Scan &amp; Complete"
+        android:minHeight="48dp"
+        android:text="Confirm Pickup &amp; Complete"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textStyle="bold"

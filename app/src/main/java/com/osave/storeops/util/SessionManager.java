@@ -79,7 +79,44 @@ public class SessionManager {
         saveCart(cart);
     }
 
+    public boolean addToCartWithStockCheck(CartItem newItem, int availableStock) {
+        if (availableStock <= 0) {
+            return false;
+        }
+        List<CartItem> cart = getCart();
+        for (CartItem item : cart) {
+            if (item.productId.equals(newItem.productId)) {
+                if (item.quantity + newItem.quantity > availableStock) {
+                    return false;
+                }
+                item.quantity += newItem.quantity;
+                saveCart(cart);
+                return true;
+            }
+        }
+        if (newItem.quantity > availableStock) {
+            return false;
+        }
+        cart.add(newItem);
+        saveCart(cart);
+        return true;
+    }
+
     public void clearCart() {
         prefs.edit().remove(KEY_CART).apply();
+    }
+
+    public void saveProductImagePreset(String productId, String presetKey) {
+        if (productId == null || productId.isEmpty()) return;
+        if (presetKey == null || presetKey.isEmpty() || "auto".equals(presetKey)) {
+            prefs.edit().remove("img_preset_" + productId).apply();
+        } else {
+            prefs.edit().putString("img_preset_" + productId, presetKey).apply();
+        }
+    }
+
+    public String getProductImagePreset(String productId) {
+        if (productId == null || productId.isEmpty()) return null;
+        return prefs.getString("img_preset_" + productId, null);
     }
 }

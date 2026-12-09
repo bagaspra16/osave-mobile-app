@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+def envFile = rootProject.file('.env')
+def envProps = new Properties()
+if (envFile.exists()) {
+    envFile.withInputStream { envProps.load(it) }
+}
+
 android {
     namespace 'com.osave.storeops'
     compileSdk 34
@@ -15,9 +21,9 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // Supabase configuration - replace with your project's URL and anon key
-        buildConfigField "String", "SUPABASE_URL", "\"https://YOUR_PROJECT_ID.supabase.co\""
-        buildConfigField "String", "SUPABASE_ANON_KEY", "\"YOUR_SUPABASE_ANON_KEY\""
+        // Supabase configuration - loaded from .env
+        buildConfigField "String", "SUPABASE_URL", "\"${envProps.getProperty('SUPABASE_URL', 'https://YOUR_PROJECT_ID.supabase.co')}\""
+        buildConfigField "String", "SUPABASE_ANON_KEY", "\"${envProps.getProperty('SUPABASE_ANON_KEY', 'YOUR_SUPABASE_ANON_KEY')}\""
     }
 
     buildTypes {

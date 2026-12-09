@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS public.users (
     uid TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL DEFAULT 'OsaveDefault#26',
     role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'staff')),
     branch TEXT NOT NULL DEFAULT 'O!Save Melati - Bandung',
     member_type TEXT NOT NULL DEFAULT 'Regular Member',
@@ -111,8 +112,8 @@ INSERT INTO public.products (id, name, unit_size, category, aisle, price, stock,
 ON CONFLICT (id) DO NOTHING;
 
 -- Pre-registered Staff account profile
-INSERT INTO public.users (uid, name, email, role, branch, member_type) VALUES
-('staff_001', 'Budi Santoso (Staff)', 'staf@osave.id', 'staff', 'O!Save Melati - Bandung', 'Store Staff')
+INSERT INTO public.users (uid, name, email, password, role, branch, member_type) VALUES
+('staff_001', 'Budi Santoso (Staff)', 'staf@osave.id', 'OsaveStaff2026!', 'staff', 'O!Save Melati - Bandung', 'Store Staff')
 ON CONFLICT (email) DO NOTHING;
 
 -- Demo barcodes (EAN-13) so the scanner can be tested. Replace with real product barcodes.

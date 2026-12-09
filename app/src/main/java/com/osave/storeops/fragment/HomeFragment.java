@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.osave.storeops.CheckoutQrActivity;
 import com.osave.storeops.CustomerMainActivity;
 import com.osave.storeops.ProductDetailActivity;
 import com.osave.storeops.ProductListActivity;
@@ -22,7 +23,9 @@ import com.osave.storeops.R;
 import com.osave.storeops.adapter.ProductAdapter;
 import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.CartItem;
+import com.osave.storeops.model.Order;
 import com.osave.storeops.model.Product;
+import com.osave.storeops.util.CurrencyFormatter;
 import com.osave.storeops.util.SessionManager;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,13 +33,19 @@ import java.util.List;
 public class HomeFragment extends Fragment {
     private ProductAdapter adapter;
     private List<Product> allProducts = new ArrayList<>();
+    private View cardActivePickup;
+    private TextView tvActivePickupInfo;
+    private EditText etSearch;
+    private SessionManager session;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View v = inflater.inflate(R.layout.fragment_home, container, false);
 
-        SessionManager session = new SessionManager(requireContext());
+        session = new SessionManager(requireContext());
+        cardActivePickup = v.findViewById(R.id.cardActivePickup);
+        tvActivePickupInfo = v.findViewById(R.id.tvActivePickupInfo);
         TextView tvStoreName = v.findViewById(R.id.tvStoreName);
         tvStoreName.setText(session.getBranch().split(" - ")[0]);
 
@@ -66,8 +75,14 @@ public class HomeFragment extends Fragment {
             @Override
             public void onActionClick(Product product) {
                 if (product.isInStock()) {
-                    session.addToCart(new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price));
-                    Toast.makeText(requireContext(), product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    boolean added = session.addToCartWithStockCheck(
+                            new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price),
+                            product.stock);
+                    if (added) {
+                        Toast.makeText(requireContext(), product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(requireContext(), "Stok " + product.name + " hanya tersisa " + product.stock, Toast.LENGTH_SHORT).show();
+                    }
                 } else {
                     onProductClick(product);
                 }
@@ -78,7 +93,7 @@ public class HomeFragment extends Fragment {
         });
         rvDeals.setAdapter(adapter);
 
-        EditText etSearch = v.findViewById(R.id.etSearch);
+        etSearch = v.findViewById(R.id.etSearch);
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -91,13 +106,45 @@ public class HomeFragment extends Fragment {
         return v;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadActivePickupOrder();
+        loadDeals();
+    }
+
+    private void loadActivePickupOrder() {
+        if (session == null || cardActivePickup == null) return;
+        SupabaseClient.getInstance().getActiveCustomerOrders(session.getUid(), new SupabaseClient.Callback<List<Order>>() {
+            @Override
+            public void onSuccess(List<Order> result) {
+                if (!isAdded()) return;
+                if (result != null && !result.isEmpty()) {
+                    Order active = result.get(0);
+                    cardActivePickup.setVisibility(View.VISIBLE);
+                    tvActivePickupInfo.setText("Order #" + active.orderId + " · "
+                            + CurrencyFormatter.formatRp(active.totalAmount) + " · Tap to show QR");
+                    cardActivePickup.setOnClickListener(view -> {
+                        Intent i = new Intent(requireContext(), CheckoutQrActivity.class);
+                        i.putExtra("ORDER", active);
+                        startActivity(i);
+                    });
+                } else {
+                    cardActivePickup.setVisibility(View.GONE);
+                }
+            }
+            @Override public void onError(String message) {}
+        });
+    }
+
     private void loadDeals() {
         SupabaseClient.getInstance().getProducts(null, new SupabaseClient.Callback<List<Product>>() {
             @Override
             public void onSuccess(List<Product> result) {
+                if (!isAdded()) return;
                 allProducts = result;
-                int limit = Math.min(5, result.size());
-                adapter.updateList(result.subList(0, limit));
+                String currentQuery = etSearch != null ? etSearch.getText().toString() : "";
+                filter(currentQuery);
             }
 
             @Override

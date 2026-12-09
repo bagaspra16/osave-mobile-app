@@ -3,8 +3,11 @@ package com.osave.storeops;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
@@ -73,8 +76,14 @@ public class ProductListActivity extends AppCompatActivity {
                 if (staffMode) {
                     onProductClick(product);
                 } else if (product.isInStock()) {
-                    session.addToCart(new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price));
-                    Toast.makeText(ProductListActivity.this, product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    boolean added = session.addToCartWithStockCheck(
+                            new CartItem(product.id, product.name, product.unitSize, product.aisle, 1, product.price),
+                            product.stock);
+                    if (added) {
+                        Toast.makeText(ProductListActivity.this, product.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(ProductListActivity.this, "Stok " + product.name + " hanya tersisa " + product.stock, Toast.LENGTH_SHORT).show();
+                    }
                 } else {
                     onProductClick(product);
                 }
@@ -124,19 +133,90 @@ public class ProductListActivity extends AppCompatActivity {
     }
 
     private void showCompareDialog() {
-        if (products.isEmpty()) return;
-        StringBuilder sb = new StringBuilder();
+        if (products.isEmpty()) {
+            Toast.makeText(this, "No products to compare", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        SessionManager session = new SessionManager(this);
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int pad = (int) (14 * getResources().getDisplayMetrics().density);
+        row.setPadding(pad, pad, pad, pad);
+
         int count = Math.min(4, products.size());
+        int cardWidth = (int) (160 * getResources().getDisplayMetrics().density);
         for (int i = 0; i < count; i++) {
             Product p = products.get(i);
-            sb.append("• ").append(p.name).append(" (").append(p.unitSize).append(")\n")
-              .append("  Price: ").append(CurrencyFormatter.formatRp(p.price))
-              .append("  |  ").append(p.isInStock() ? "✓ In stock" : "Out of stock")
-              .append("\n\n");
+            LinearLayout card = new LinearLayout(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    cardWidth, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = (int) (10 * getResources().getDisplayMetrics().density);
+            card.setLayoutParams(lp);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setBackgroundResource(R.drawable.bg_card_white);
+            card.setPadding(pad, pad, pad, pad);
+
+            TextView tvName = new TextView(this);
+            tvName.setText(p.name);
+            tvName.setTextColor(getColor(R.color.charcoal));
+            tvName.setTextSize(15f);
+            tvName.setTypeface(null, android.graphics.Typeface.BOLD);
+            card.addView(tvName);
+
+            TextView tvUnit = new TextView(this);
+            tvUnit.setText("Size: " + p.unitSize);
+            tvUnit.setTextColor(getColor(R.color.muted_gray));
+            tvUnit.setTextSize(12f);
+            card.addView(tvUnit);
+
+            TextView tvPrice = new TextView(this);
+            tvPrice.setText(CurrencyFormatter.formatRp(p.price));
+            tvPrice.setTextColor(getColor(R.color.value_red));
+            tvPrice.setTextSize(16f);
+            tvPrice.setTypeface(null, android.graphics.Typeface.BOLD);
+            tvPrice.setPadding(0, 8, 0, 4);
+            card.addView(tvPrice);
+
+            TextView tvStock = new TextView(this);
+            tvStock.setText(p.isInStock() ? "✓ In stock (" + p.stock + ")" : "Out of stock");
+            tvStock.setTextColor(getColor(p.isInStock() ? R.color.deep_red : R.color.muted_gray));
+            tvStock.setTextSize(12f);
+            tvStock.setPadding(0, 0, 0, 10);
+            card.addView(tvStock);
+
+            TextView btnAdd = new TextView(this);
+            btnAdd.setGravity(Gravity.CENTER);
+            btnAdd.setMinHeight((int) (40 * getResources().getDisplayMetrics().density));
+            btnAdd.setTextSize(13f);
+            btnAdd.setTypeface(null, android.graphics.Typeface.BOLD);
+            if (p.isInStock()) {
+                btnAdd.setText("Add");
+                btnAdd.setBackgroundResource(R.drawable.bg_button_primary);
+                btnAdd.setTextColor(getColor(R.color.white));
+                btnAdd.setOnClickListener(v -> {
+                    boolean added = session.addToCartWithStockCheck(
+                            new CartItem(p.id, p.name, p.unitSize, p.aisle, 1, p.price),
+                            p.stock);
+                    if (added) {
+                        Toast.makeText(this, p.name + " added to Card", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, "Stok " + p.name + " hanya tersisa " + p.stock, Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } else {
+                btnAdd.setText("Unavailable");
+                btnAdd.setBackgroundResource(R.drawable.bg_badge_out_stock);
+                btnAdd.setTextColor(getColor(R.color.muted_gray));
+            }
+            card.addView(btnAdd);
+            row.addView(card);
         }
+
+        scroll.addView(row);
         new AlertDialog.Builder(this)
                 .setTitle("Compare products")
-                .setMessage(sb.toString().trim())
+                .setView(scroll)
                 .setPositiveButton("Close", null)
                 .show();
     }

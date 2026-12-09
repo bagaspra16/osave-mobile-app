@@ -63,6 +63,37 @@
                 android:inputType="number"
                 android:paddingHorizontal="12dp" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="DC Delivery / Operational Status"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgDcStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/rbDcOnTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="40dp"
+                    android:text="DC Delivery On Time &amp; Normal Ops" />
+
+                <RadioButton
+                    android:id="@+id/rbDcDelayed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
+                    android:text="DC Delivery Delayed / Issue Noted" />
+            </RadioGroup>
+
             <EditText
                 android:id="@+id/etNotes"
                 android:layout_width="match_parent"
@@ -83,9 +114,10 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmitReport"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:backgroundTint="@color/value_red"
+                android:minHeight="52dp"
                 android:text="Submit Report"
                 android:textAllCaps="false"
                 android:textColor="@color/white"

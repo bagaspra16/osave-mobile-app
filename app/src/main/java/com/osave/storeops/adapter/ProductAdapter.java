@@ -3,6 +3,7 @@ package com.osave.storeops.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -11,7 +12,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.osave.storeops.R;
 import com.osave.storeops.model.Product;
 import com.osave.storeops.util.CurrencyFormatter;
+<<<<<<< HEAD
 import com.osave.storeops.util.FavoritesManager;
+=======
+import com.osave.storeops.util.ProductImageHelper;
+>>>>>>> origin/main
 import java.util.List;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
@@ -54,7 +59,8 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
     public void onBindViewHolder(@NonNull VH h, int position) {
         Product p = items.get(position);
         h.tvProductName.setText(p.name);
-        h.tvUnitBadge.setText(p.unitSize);
+        h.ivProductImage.setImageResource(ProductImageHelper.getProductImageRes(
+                h.itemView.getContext(), p.id, p.name));
         h.tvProductMeta.setText(p.unitSize + " · " + p.aisle);
         h.tvProductPrice.setText(CurrencyFormatter.formatRp(p.price));
 
@@ -109,13 +115,18 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
+<<<<<<< HEAD
         TextView tvProductName, tvUnitBadge, tvProductMeta, tvProductPrice, tvStockBadge, btnAction, btnOpname, btnDelete, btnFav;
+=======
+        ImageView ivProductImage;
+        TextView tvProductName, tvProductMeta, tvProductPrice, tvStockBadge, btnAction, btnOpname, btnDelete;
+>>>>>>> origin/main
         LinearLayout layoutStaffActions;
 
         VH(View v) {
             super(v);
+            ivProductImage = v.findViewById(R.id.ivProductImage);
             tvProductName = v.findViewById(R.id.tvProductName);
-            tvUnitBadge = v.findViewById(R.id.tvUnitBadge);
             tvProductMeta = v.findViewById(R.id.tvProductMeta);
             tvProductPrice = v.findViewById(R.id.tvProductPrice);
             tvStockBadge = v.findViewById(R.id.tvStockBadge);

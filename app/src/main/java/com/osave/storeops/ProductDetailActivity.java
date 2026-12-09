@@ -13,7 +13,11 @@ import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.CartItem;
 import com.osave.storeops.model.Product;
 import com.osave.storeops.util.CurrencyFormatter;
+<<<<<<< HEAD
+import com.osave.storeops.util.FavoritesManager;
+=======
 import com.osave.storeops.util.ProductImageHelper;
+>>>>>>> origin/main
 import com.osave.storeops.util.SessionManager;
 import java.util.List;
 
@@ -30,8 +34,22 @@ public class ProductDetailActivity extends AppCompatActivity {
         }
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+<<<<<<< HEAD
+
+        TextView btnFav = findViewById(R.id.btnFavDetail);
+        FavoritesManager favs = new FavoritesManager(this);
+        renderHeart(btnFav, favs.isFavorite(product.id));
+        btnFav.setOnClickListener(v -> {
+            boolean nowFav = favs.toggle(product.id);
+            renderHeart(btnFav, nowFav);
+            Toast.makeText(this,
+                    nowFav ? product.name + " saved to Favorites" : product.name + " removed from Favorites",
+                    Toast.LENGTH_SHORT).show();
+        });
+=======
         ((ImageView) findViewById(R.id.ivProductHero)).setImageResource(
                 ProductImageHelper.getProductImageRes(this, product.id, product.name));
+>>>>>>> origin/main
         ((TextView) findViewById(R.id.tvUnitHero)).setText(product.unitSize);
         ((TextView) findViewById(R.id.tvName)).setText(product.name);
         ((TextView) findViewById(R.id.tvAisle)).setText(product.aisle + " · " + product.category);
@@ -99,4 +117,13 @@ public class ProductDetailActivity extends AppCompatActivity {
             });
         }
     }
+<<<<<<< HEAD
+
+    private static void renderHeart(TextView heart, boolean favorite) {
+        heart.setText(favorite ? "♥" : "♡");
+        heart.setContentDescription(favorite ? "Remove from favorites" : "Add to favorites");
+    }
 }
+=======
+}
+>>>>>>> origin/main

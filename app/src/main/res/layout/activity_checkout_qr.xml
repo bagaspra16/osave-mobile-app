@@ -15,7 +15,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Pay with the cashier"
+            android:text="Order Confirmed"
             android:textColor="@color/charcoal"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Show your Card before you pay. Final total is confirmed in store."
+            android:text="Payment Confirmed • Show this QR / Order ID to staff to pick up your order"
             android:textColor="@color/muted_gray"
             android:textSize="13sp" />
 
@@ -69,9 +69,31 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Store Pickup / Cashier"
+                android:text="Store Pickup"
                 android:textColor="@color/muted_gray"
                 android:textSize="12sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:background="@color/border_cream" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Order Summary"
+                android:textColor="@color/charcoal"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/layoutSummaryItems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
         </LinearLayout>
 
         <TextView
@@ -95,9 +117,10 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFinish"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:backgroundTint="@color/value_red"
+            android:minHeight="52dp"
             android:text="Finish &amp; send feedback"
             android:textAllCaps="false"
             android:textColor="@color/white"

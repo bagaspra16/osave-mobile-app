@@ -300,12 +300,14 @@ public class SupabaseClient {
         if (isDemoMode()) {
             List<Order> pending = new ArrayList<>();
             for (Order o : demoOrders) {
-                if ("READY_TO_SCAN".equals(o.status)) pending.add(o);
+                if ("Pending".equalsIgnoreCase(o.status) || "READY_TO_SCAN".equalsIgnoreCase(o.status)) {
+                    pending.add(o);
+                }
             }
             postSuccess(cb, pending);
             return;
         }
-        Request req = baseRequest("/rest/v1/orders?status=eq.READY_TO_SCAN&select=*&order=created_at.desc").get().build();
+        Request req = baseRequest("/rest/v1/orders?status=in.(Pending,READY_TO_SCAN)&select=*&order=created_at.desc").get().build();
         http.newCall(req).enqueue(new okhttp3.Callback() {
             @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
             @Override public void onResponse(Call call, Response response) throws IOException {
@@ -315,6 +317,37 @@ public class SupabaseClient {
                 postSuccess(cb, list != null ? list : Collections.emptyList());
             }
         });
+    }
+
+    public void getActiveCustomerOrders(String userId, Callback<List<Order>> cb) {
+        if (isDemoMode()) {
+            List<Order> active = new ArrayList<>();
+            for (Order o : demoOrders) {
+                if (userId != null && userId.equals(o.customerId)
+                        && ("Pending".equalsIgnoreCase(o.status) || "READY_TO_SCAN".equalsIgnoreCase(o.status))) {
+                    active.add(o);
+                }
+            }
+            postSuccess(cb, active);
+            return;
+        }
+        try {
+            String encodedUid = URLEncoder.encode(userId != null ? userId : "", "UTF-8");
+            String path = "/rest/v1/orders?customer_id=eq." + encodedUid
+                    + "&status=in.(Pending,READY_TO_SCAN)&select=*&order=created_at.desc";
+            Request req = baseRequest(path).get().build();
+            http.newCall(req).enqueue(new okhttp3.Callback() {
+                @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
+                @Override public void onResponse(Call call, Response response) throws IOException {
+                    String body = response.body() != null ? response.body().string() : "[]";
+                    Type listType = new TypeToken<List<Order>>() {}.getType();
+                    List<Order> list = gson.fromJson(body, listType);
+                    postSuccess(cb, list != null ? list : Collections.emptyList());
+                }
+            });
+        } catch (Exception e) {
+            postError(cb, e.getMessage());
+        }
     }
 
     public void completeOrderAndDeductStock(Order order, Callback<Boolean> cb) {
@@ -340,11 +373,9 @@ public class SupabaseClient {
             @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
             @Override public void onResponse(Call call, Response response) {
                 if (response.isSuccessful()) {
-                    // Deduct stock for each item
-                    if (order.items != null) {
-                        for (CartItem item : order.items) {
-                            deductProductStock(item.productId, item.quantity);
-                        }
+                    // Deduct stock for each item with a single product fetch
+                    if (order.items != null && !order.items.isEmpty()) {
+                        deductOrderItemsStock(order.items);
                     }
                     postSuccess(cb, true);
                 } else {
@@ -354,17 +385,22 @@ public class SupabaseClient {
         });
     }
 
-    private void deductProductStock(String productId, int qty) {
+    private void deductOrderItemsStock(List<CartItem> items) {
         getProducts(null, new Callback<List<Product>>() {
-            @Override public void onSuccess(List<Product> products) {
+            @Override
+            public void onSuccess(List<Product> products) {
+                Map<String, Product> byId = new HashMap<>();
                 for (Product p : products) {
-                    if (p.id.equals(productId)) {
-                        p.stock = Math.max(0, p.stock - qty);
+                    byId.put(p.id, p);
+                }
+                for (CartItem item : items) {
+                    Product p = byId.get(item.productId);
+                    if (p != null) {
+                        p.stock = Math.max(0, p.stock - item.quantity);
                         upsertProduct(p, new Callback<Product>() {
                             @Override public void onSuccess(Product r) {}
                             @Override public void onError(String m) {}
                         });
-                        break;
                     }
                 }
             }

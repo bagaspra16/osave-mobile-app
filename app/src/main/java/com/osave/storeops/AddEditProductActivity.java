@@ -1,10 +1,14 @@
 package com.osave.storeops;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.Product;
@@ -19,26 +23,37 @@ public class AddEditProductActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
+        TextView tvTitle = findViewById(R.id.tvTitle);
         EditText etName = findViewById(R.id.etName);
         EditText etUnit = findViewById(R.id.etUnitSize);
         Spinner spinnerCat = findViewById(R.id.spinnerCategory);
         EditText etAisle = findViewById(R.id.etAisle);
         EditText etPrice = findViewById(R.id.etPrice);
         EditText etStock = findViewById(R.id.etStock);
+        EditText etAlternativeId = findViewById(R.id.etAlternativeId);
+        Button btnDelete = findViewById(R.id.btnDeleteProduct);
 
         String[] cats = {"Staples", "Snacks & Drinks", "Household", "Personal Care"};
         spinnerCat.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, cats));
 
         editingProduct = (Product) getIntent().getSerializableExtra("PRODUCT");
         if (editingProduct != null) {
+            tvTitle.setText("Edit Product");
             etName.setText(editingProduct.name);
             etUnit.setText(editingProduct.unitSize);
             etAisle.setText(editingProduct.aisle);
             etPrice.setText(String.valueOf(editingProduct.price));
             etStock.setText(String.valueOf(editingProduct.stock));
+            if (editingProduct.alternativeProductId != null) {
+                etAlternativeId.setText(editingProduct.alternativeProductId);
+            }
             for (int i = 0; i < cats.length; i++) {
                 if (cats[i].equals(editingProduct.category)) spinnerCat.setSelection(i);
             }
+            btnDelete.setVisibility(View.VISIBLE);
+            btnDelete.setOnClickListener(v -> confirmDelete());
+        } else {
+            tvTitle.setText("Add Product");
         }
 
         findViewById(R.id.btnSaveProduct).setOnClickListener(v -> {
@@ -47,13 +62,21 @@ public class AddEditProductActivity extends AppCompatActivity {
             String aisle = etAisle.getText().toString().trim();
             String priceStr = etPrice.getText().toString().trim();
             String stockStr = etStock.getText().toString().trim();
+            String altId = etAlternativeId.getText().toString().trim();
 
             if (name.isEmpty() || unit.isEmpty() || aisle.isEmpty() || priceStr.isEmpty() || stockStr.isEmpty()) {
                 Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show();
                 return;
             }
-            long price = Long.parseLong(priceStr);
-            int stock = Integer.parseInt(stockStr);
+            long price;
+            int stock;
+            try {
+                price = Long.parseLong(priceStr);
+                stock = Integer.parseInt(stockStr);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Price and stock must be valid numbers", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (price < 0 || stock < 0) {
                 Toast.makeText(this, "Price and stock cannot be negative", Toast.LENGTH_SHORT).show();
                 return;
@@ -66,6 +89,7 @@ public class AddEditProductActivity extends AppCompatActivity {
             p.aisle = aisle;
             p.price = price;
             p.stock = stock;
+            p.alternativeProductId = altId.isEmpty() ? null : altId;
 
             SupabaseClient.getInstance().upsertProduct(p, new SupabaseClient.Callback<Product>() {
                 @Override
@@ -79,5 +103,25 @@ public class AddEditProductActivity extends AppCompatActivity {
                 }
             });
         });
+    }
+
+    private void confirmDelete() {
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Product")
+                .setMessage("Delete " + editingProduct.name + " from inventory?")
+                .setPositiveButton("Delete", (d, w) ->
+                        SupabaseClient.getInstance().deleteProduct(editingProduct.id, new SupabaseClient.Callback<Boolean>() {
+                            @Override
+                            public void onSuccess(Boolean r) {
+                                Toast.makeText(AddEditProductActivity.this, "Product deleted", Toast.LENGTH_SHORT).show();
+                                finish();
+                            }
+                            @Override
+                            public void onError(String m) {
+                                Toast.makeText(AddEditProductActivity.this, m, Toast.LENGTH_SHORT).show();
+                            }
+                        }))
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }

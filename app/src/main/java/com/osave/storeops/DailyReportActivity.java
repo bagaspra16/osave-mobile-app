@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,6 +31,7 @@ public class DailyReportActivity extends AppCompatActivity {
         spinnerShift.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, shifts));
 
         EditText etRevenue = findViewById(R.id.etRevenue);
+        RadioGroup rgDcStatus = findViewById(R.id.rgDcStatus);
         EditText etNotes = findViewById(R.id.etNotes);
         CheckBox cbSop = findViewById(R.id.cbSop);
 
@@ -38,17 +41,33 @@ public class DailyReportActivity extends AppCompatActivity {
                 Toast.makeText(this, "Enter estimated revenue", Toast.LENGTH_SHORT).show();
                 return;
             }
+            long revenue;
+            try {
+                revenue = Long.parseLong(revStr);
+                if (revenue < 0) {
+                    Toast.makeText(this, "Revenue cannot be negative", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Enter a valid numeric revenue", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (!cbSop.isChecked()) {
                 Toast.makeText(this, "Please confirm the FIFO SOP check", Toast.LENGTH_SHORT).show();
                 return;
             }
+            int checkedId = rgDcStatus.getCheckedRadioButtonId();
+            String dcStatus = ((RadioButton) findViewById(checkedId)).getText().toString();
+            String rawNotes = etNotes.getText().toString().trim();
+            String fullNotes = "[" + dcStatus + "]" + (rawNotes.isEmpty() ? "" : "\n" + rawNotes);
+
             DailyReport report = new DailyReport(
                     "rep_" + System.currentTimeMillis(),
                     new SessionManager(this).getName(),
                     etDate.getText().toString().trim(),
                     spinnerShift.getSelectedItem().toString(),
-                    Long.parseLong(revStr),
-                    etNotes.getText().toString().trim(),
+                    revenue,
+                    fullNotes,
                     true
             );
             SupabaseClient.getInstance().createDailyReport(report, new SupabaseClient.Callback<DailyReport>() {

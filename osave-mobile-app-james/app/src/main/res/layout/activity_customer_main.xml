@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/warm_white"
+    android:clipChildren="false"
+    android:orientation="vertical">
+
+    <!-- Persistent Top Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="O!Save"
+            android:textColor="@color/value_red"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnSaved"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_card_white"
+            android:contentDescription="Favorites and order history"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="♥ Saved"
+            android:textColor="@color/value_red"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnAskStaff"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_card_white"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/ask_staff"
+            android:textColor="@color/value_red"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="29dp"
+            android:background="@color/white"
+            app:itemIconTint="@color/value_red"
+            app:itemTextColor="@color/value_red"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/bottom_nav_customer" />
+
+        <!-- Barcode scanner button. It sits fully INSIDE this FrameLayout (nav is pushed down by 29dp)
+             so the whole button receives touches. A negative margin would put the top half outside the
+             parent's bounds, and taps there fall through to whatever is behind it. -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabScan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Scan barcode"
+            android:src="@drawable/ic_barcode_scan"
+            app:backgroundTint="@color/value_red"
+            app:elevation="8dp"
+            app:fabCustomSize="58dp"
+            app:maxImageSize="26dp"
+            app:tint="@color/white" />
+    </FrameLayout>
+</LinearLayout>

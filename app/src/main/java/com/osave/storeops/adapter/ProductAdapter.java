@@ -5,11 +5,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.osave.storeops.R;
 import com.osave.storeops.model.Product;
 import com.osave.storeops.util.CurrencyFormatter;
+import com.osave.storeops.util.FavoritesManager;
 import java.util.List;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
@@ -23,11 +25,17 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
     private List<Product> items;
     private final boolean staffMode;
     private final Listener listener;
+    private Runnable onFavoritesChanged;
 
     public ProductAdapter(List<Product> items, boolean staffMode, Listener listener) {
         this.items = items;
         this.staffMode = staffMode;
         this.listener = listener;
+    }
+
+    /** Called after the customer taps a heart, so a screen like Favorites can refresh its list. */
+    public void setOnFavoritesChanged(Runnable r) {
+        this.onFavoritesChanged = r;
     }
 
     public void updateList(List<Product> newItems) {
@@ -67,10 +75,32 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
         }
 
         h.layoutStaffActions.setVisibility(staffMode ? View.VISIBLE : View.GONE);
+
+        // Favorite heart (customers only)
+        if (staffMode) {
+            h.btnFav.setVisibility(View.GONE);
+        } else {
+            FavoritesManager favs = new FavoritesManager(h.itemView.getContext());
+            h.btnFav.setVisibility(View.VISIBLE);
+            renderHeart(h.btnFav, favs.isFavorite(p.id));
+            h.btnFav.setOnClickListener(v -> {
+                boolean nowFav = favs.toggle(p.id);
+                renderHeart(h.btnFav, nowFav);
+                Toast.makeText(v.getContext(),
+                        nowFav ? p.name + " saved to Favorites" : p.name + " removed from Favorites",
+                        Toast.LENGTH_SHORT).show();
+                if (onFavoritesChanged != null) onFavoritesChanged.run();
+            });
+        }
         h.itemView.setOnClickListener(v -> listener.onProductClick(p));
         h.btnAction.setOnClickListener(v -> listener.onActionClick(p));
         h.btnOpname.setOnClickListener(v -> listener.onOpnameClick(p));
         h.btnDelete.setOnClickListener(v -> listener.onDeleteClick(p));
+    }
+
+    private static void renderHeart(TextView heart, boolean favorite) {
+        heart.setText(favorite ? "♥" : "♡");
+        heart.setContentDescription(favorite ? "Remove from favorites" : "Add to favorites");
     }
 
     @Override
@@ -79,7 +109,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView tvProductName, tvUnitBadge, tvProductMeta, tvProductPrice, tvStockBadge, btnAction, btnOpname, btnDelete;
+        TextView tvProductName, tvUnitBadge, tvProductMeta, tvProductPrice, tvStockBadge, btnAction, btnOpname, btnDelete, btnFav;
         LinearLayout layoutStaffActions;
 
         VH(View v) {
@@ -90,6 +120,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
             tvProductPrice = v.findViewById(R.id.tvProductPrice);
             tvStockBadge = v.findViewById(R.id.tvStockBadge);
             btnAction = v.findViewById(R.id.btnAction);
+            btnFav = v.findViewById(R.id.btnFav);
             btnOpname = v.findViewById(R.id.btnOpname);
             btnDelete = v.findViewById(R.id.btnDelete);
             layoutStaffActions = v.findViewById(R.id.layoutStaffActions);

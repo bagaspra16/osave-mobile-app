@@ -14,6 +14,7 @@ public class Product implements Serializable {
     public int stock;
     @SerializedName("alternative_product_id")
     public String alternativeProductId;
+    public String barcode;
 
     public Product() {}
 
@@ -26,6 +27,11 @@ public class Product implements Serializable {
         this.price = price;
         this.stock = stock;
         this.alternativeProductId = alternativeProductId;
+    }
+
+    public Product withBarcode(String barcode) {
+        this.barcode = barcode;
+        return this;
     }
 
     public boolean isInStock() {

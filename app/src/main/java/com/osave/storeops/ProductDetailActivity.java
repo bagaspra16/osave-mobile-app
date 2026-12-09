@@ -11,6 +11,7 @@ import com.osave.storeops.data.SupabaseClient;
 import com.osave.storeops.model.CartItem;
 import com.osave.storeops.model.Product;
 import com.osave.storeops.util.CurrencyFormatter;
+import com.osave.storeops.util.FavoritesManager;
 import com.osave.storeops.util.SessionManager;
 import java.util.List;
 
@@ -27,6 +28,17 @@ public class ProductDetailActivity extends AppCompatActivity {
         }
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
+        TextView btnFav = findViewById(R.id.btnFavDetail);
+        FavoritesManager favs = new FavoritesManager(this);
+        renderHeart(btnFav, favs.isFavorite(product.id));
+        btnFav.setOnClickListener(v -> {
+            boolean nowFav = favs.toggle(product.id);
+            renderHeart(btnFav, nowFav);
+            Toast.makeText(this,
+                    nowFav ? product.name + " saved to Favorites" : product.name + " removed from Favorites",
+                    Toast.LENGTH_SHORT).show();
+        });
         ((TextView) findViewById(R.id.tvUnitHero)).setText(product.unitSize);
         ((TextView) findViewById(R.id.tvName)).setText(product.name);
         ((TextView) findViewById(R.id.tvAisle)).setText(product.aisle + " · " + product.category);
@@ -74,5 +86,10 @@ public class ProductDetailActivity extends AppCompatActivity {
                 });
             }
         }
+    }
+
+    private static void renderHeart(TextView heart, boolean favorite) {
+        heart.setText(favorite ? "♥" : "♡");
+        heart.setContentDescription(favorite ? "Remove from favorites" : "Add to favorites");
     }
 }

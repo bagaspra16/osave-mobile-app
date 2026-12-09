@@ -71,7 +71,7 @@ public class SupabaseClient {
     private void seedDemoData() {
         demoUsers.add(new UserProfile("staff_001", "Budi Santoso (Staff)", "staf@osave.id", "staff", "O!Save Melati - Bandung", "Store Staff"));
         demoUsers.add(new UserProfile("cust_001", "Siti Rahma", "siti@gmail.com", "customer", "O!Save Melati - Bandung", "Regular Member"));
-        demoPasswords.put("staf@osave.id", "123456");
+        demoPasswords.put("staf@osave.id", "OsaveStaff2026!");
         demoPasswords.put("siti@gmail.com", "123456");
 
         demoProducts.add(new Product("prod_01", "White rice", "5 kg", "Staples", "Aisle 01", 72000, 24, null));
@@ -114,11 +114,6 @@ public class SupabaseClient {
     public void login(String email, String password, Callback<UserProfile> cb) {
         String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
 
-        if ("staf@osave.id".equals(cleanEmail) && !"123456".equals(password)) {
-            postError(cb, "Invalid staff password.");
-            return;
-        }
-
         if (isDemoMode()) {
             for (UserProfile u : demoUsers) {
                 if (u.email != null && u.email.equalsIgnoreCase(cleanEmail)) {
@@ -141,16 +136,20 @@ public class SupabaseClient {
             http.newCall(req).enqueue(new okhttp3.Callback() {
                 @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
                 @Override public void onResponse(Call call, Response response) throws IOException {
+                    if (!response.isSuccessful()) {
+                        postError(cb, "Login failed: " + response.code());
+                        return;
+                    }
                     String body = response.body() != null ? response.body().string() : "[]";
                     Type listType = new TypeToken<List<UserProfile>>() {}.getType();
                     List<UserProfile> users = gson.fromJson(body, listType);
                     if (users != null && !users.isEmpty()) {
-                        String localPass = demoPasswords.get(cleanEmail);
-                        if (localPass != null && !localPass.equals(password)) {
+                        UserProfile user = users.get(0);
+                        if (user.password != null && user.password.equals(password)) {
+                            postSuccess(cb, user);
+                        } else {
                             postError(cb, "Invalid email or password.");
-                            return;
                         }
-                        postSuccess(cb, users.get(0));
                     } else {
                         postError(cb, "Account not found. Please register as Customer.");
                     }
@@ -164,6 +163,7 @@ public class SupabaseClient {
     public void registerCustomer(String name, String email, String password, String branch, String memberType, Callback<UserProfile> cb) {
         String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
         UserProfile profile = new UserProfile(UUID.randomUUID().toString(), name, cleanEmail, "customer", branch, memberType);
+        profile.password = password;
 
         if (isDemoMode()) {
             for (UserProfile u : demoUsers) {
@@ -187,7 +187,6 @@ public class SupabaseClient {
             @Override public void onFailure(Call call, IOException e) { postError(cb, e.getMessage()); }
             @Override public void onResponse(Call call, Response response) throws IOException {
                 if (response.isSuccessful()) {
-                    demoPasswords.put(cleanEmail, password);
                     postSuccess(cb, profile);
                 } else {
                     postError(cb, "Registration failed (email may already exist): " + response.code());
